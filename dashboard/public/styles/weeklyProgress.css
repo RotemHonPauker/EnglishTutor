@@ -1,0 +1,59 @@
+/* weeklyProgress.css — the 7-day habit row (weeklyProgress.js), above the
+   Practice tab's slots scroll. Fill opacity reuses the accent blue
+   (#2563eb), same spirit as table.css's .level-badge. */
+
+/* Same gap as everywhere else on this screen (#view-practice/#table-area,
+   table.css) — the legend and the row it describes aren't a special case,
+   just two more blocks in the same rhythm. */
+#weekly-progress-section {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#weekly-progress-legend {
+    padding: 0 12px;
+    font-size: 0.8125rem; /* matches #archive-sweep-note — same role, a standalone explanatory note */
+    color: var(--text-muted);
+    text-align: center;
+}
+
+#weekly-progress-row {
+    display: flex;
+    gap: 6px;
+    padding: 0 12px;
+}
+
+.weekly-progress-day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.weekly-progress-day-label {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+}
+
+.weekly-progress-day-cards {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.weekly-progress-day-minutes {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+}
+
+.weekly-progress-fill-1 { background: rgba(37, 99, 235, 0.15); }
+.weekly-progress-fill-2 { background: rgba(37, 99, 235, 0.35); }
+.weekly-progress-fill-3 { background: rgba(37, 99, 235, 0.55); }
+.weekly-progress-fill-4 { background: rgba(37, 99, 235, 0.75); }
+.weekly-progress-fill-5 { background: rgba(37, 99, 235, 0.9); }

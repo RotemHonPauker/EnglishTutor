@@ -17,6 +17,9 @@ let selectedPhraseIds = new Set();
 // is defined there, renderTable below just calls it.
 
 async function loadTable() {
+    // Cross-space (not scoped to the active space), so it renders either way.
+    if (typeof renderWeeklyProgressRow === 'function') await renderWeeklyProgressRow();
+
     if (typeof isDictionarySpace === 'function' && isDictionarySpace()) {
         if (typeof loadDictionaryEntries === 'function') await loadDictionaryEntries(activeSpaceId);
         return;

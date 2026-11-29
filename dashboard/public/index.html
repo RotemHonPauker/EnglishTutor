@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="styles/dictionary.css">
     <link rel="stylesheet" href="styles/archive.css">
     <link rel="stylesheet" href="styles/transcripts.css">
+    <link rel="stylesheet" href="styles/weeklyProgress.css">
 
     <!-- scope/serviceWorkerPath must spell out "EnglishTutor/sw.js" from the
          site root — GitHub Pages serves this from a project subpath, and a
@@ -85,6 +86,10 @@
 
     <!-- PRACTICE VIEW -->
     <div id="view-practice" class="view active">
+        <div id="weekly-progress-section">
+            <div id="weekly-progress-legend">Cards practiced and minutes recorded per day</div>
+            <div id="weekly-progress-row"></div>
+        </div>
         <div id="practice-slots-scroll">
             <div id="practice-slots-scroll-track"></div>
         </div>
@@ -511,6 +516,7 @@
 <script src="phrasesTable.js"></script>
 <script src="archive.js"></script>
 <script src="weekendSettings.js"></script>
+<script src="weeklyProgress.js"></script>
 <script src="slots.js"></script>
 <script src="practiceSession.js"></script>
 <script src="transcriptsTab.js"></script>

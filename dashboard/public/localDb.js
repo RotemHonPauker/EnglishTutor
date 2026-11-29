@@ -4,8 +4,8 @@
 // between devices.
 
 const DB_NAME = 'fraza-db';
-const DB_VERSION = 3;
-const STORE_NAMES = ['spaces', 'phrases', 'dictionary', 'transcripts', 'slots'];
+const DB_VERSION = 4;
+const STORE_NAMES = ['spaces', 'phrases', 'dictionary', 'transcripts', 'slots', 'daily_stats'];
 
 let dbPromise = null;
 
@@ -42,6 +42,10 @@ function openDb() {
             if (!db.objectStoreNames.contains('slots')) {
                 const slots = db.createObjectStore('slots', { keyPath: 'id' });
                 slots.createIndex('space_id', 'space_id');
+            }
+
+            if (!db.objectStoreNames.contains('daily_stats')) {
+                db.createObjectStore('daily_stats', { keyPath: 'date' });
             }
 
             if (db.objectStoreNames.contains('tags')) {
@@ -626,4 +630,46 @@ async function idbCountAll(storeName) {
     const db = await openDb();
     const tx = db.transaction(storeName, 'readonly');
     return await reqToPromise(tx.objectStore(storeName).count());
+}
+
+// --- Daily stats ------------------------------------------------------
+
+// One row per local calendar date — recorded_minutes and cards_practiced,
+// both running totals for that day. Feeds the Practice tab's weekly row
+// (weeklyProgress.js). Local date, not UTC, so a day's totals match her
+// own calendar day regardless of timezone offset.
+function localDateString(date) {
+    const d = date || new Date();
+    const offsetMs = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offsetMs).toISOString().slice(0, 10);
+}
+
+async function addRecordedMinutes(minutes) {
+    if (!Number.isFinite(minutes) || minutes <= 0) return null;
+    const date = localDateString();
+    const existing = await idbGet('daily_stats', date);
+    const row = existing
+        ? { ...existing, recorded_minutes: existing.recorded_minutes + minutes }
+        : { date, recorded_minutes: minutes, cards_practiced: 0 };
+    return idbPut('daily_stats', row);
+}
+
+async function incrementCardsPracticedToday() {
+    const date = localDateString();
+    const existing = await idbGet('daily_stats', date);
+    const row = existing
+        ? { ...existing, cards_practiced: existing.cards_practiced + 1 }
+        : { date, recorded_minutes: 0, cards_practiced: 1 };
+    return idbPut('daily_stats', row);
+}
+
+// Returns a date -> {recorded_minutes, cards_practiced} map, one entry per
+// dateString given (zeros filled in for any day with no row yet).
+async function getDailyStats(dateStrings) {
+    const rows = await Promise.all(dateStrings.map(d => idbGet('daily_stats', d)));
+    const result = {};
+    dateStrings.forEach((date, i) => {
+        result[date] = rows[i] || { date, recorded_minutes: 0, cards_practiced: 0 };
+    });
+    return result;
 }

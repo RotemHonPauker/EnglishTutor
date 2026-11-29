@@ -4,9 +4,21 @@
    space is plain context with no count. See slots.js's
    renderPracticeSlotsScroll/selectSlotBucket. ===== */
 
+/* #view-practice's own gap carries all the vertical spacing between its
+   sections — this, and every other section here, only ever pads its own
+   left/right. No block supplies its own top/bottom spacing; keeping that
+   in one place (the gap) is what keeps the rhythm consistent. padding-top
+   is the one edge exception: gap only ever sits *between* siblings, so
+   without it the very first section (the weekly-progress legend) would be
+   the only one with no space above it at all. */
+#view-practice {
+    gap: 8px;
+    padding-top: 8px;
+}
+
 #practice-slots-scroll {
     flex-shrink: 0;
-    padding: 12px 12px 0;
+    padding: 0 12px;
 }
 
 #practice-slots-scroll-track {
@@ -86,10 +98,11 @@
     flex-direction: column;
     overflow: hidden;
     min-height: 0;
+    gap: 8px;
 }
 
 #table-toolbar {
-    padding: 12px 12px 10px;
+    padding: 0 12px;
     display: flex;
     gap: 8px;
     align-items: center;
@@ -114,7 +127,7 @@
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    margin: 12px 12px 10px;
+    margin: 0 12px;
     background: rgba(37, 99, 235, 0.12);
     border: 1px solid rgba(37, 99, 235, 0.3);
     border-radius: 10px;
@@ -175,7 +188,10 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px;
+    /* No top padding — #table-area's gap already supplies it. Bottom stays:
+       this is the one genuine exception, breathing room at the end of a
+       scrollable list, not spacing between two stacked blocks. */
+    padding: 0 12px 12px;
 }
 
 .phrase-card {

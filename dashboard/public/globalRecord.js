@@ -17,6 +17,7 @@ let globalRecordStartedAt = null;
 let globalRecordTimerInterval = null;
 let globalRecordAutoStopTimeout = null;
 let globalRecordSpaceId = null;
+let globalRecordDurationMinutes = null;
 
 function initGlobalRecordButton() {
     const btn = document.getElementById('global-record-btn');
@@ -92,6 +93,7 @@ async function startGlobalRecording() {
 
 function stopGlobalRecording() {
     if (!globalMediaRecorder || globalRecordState !== 'recording') return;
+    globalRecordDurationMinutes = globalRecordStartedAt ? (Date.now() - globalRecordStartedAt) / 60000 : null;
     clearTimeout(globalRecordAutoStopTimeout);
     clearInterval(globalRecordTimerInterval);
     releaseWakeLock();
@@ -139,10 +141,12 @@ async function handleGlobalRecordingStopped() {
 
     const spaceId = globalRecordSpaceId;
     globalRecordSpaceId = null;
+    const durationMinutes = globalRecordDurationMinutes;
+    globalRecordDurationMinutes = null;
 
     try {
         const audioBase64 = await blobToBase64(blob);
-        await finishGlobalRecording(audioBase64, mimeType, spaceId);
+        await finishGlobalRecording(audioBase64, mimeType, spaceId, durationMinutes);
     } catch (err) {
         alert('Something went wrong preparing that recording — try again.');
         globalRecordState = 'idle';
@@ -150,10 +154,10 @@ async function handleGlobalRecordingStopped() {
     }
 }
 
-async function finishGlobalRecording(audioBase64, mimeType, spaceId) {
+async function finishGlobalRecording(audioBase64, mimeType, spaceId, durationMinutes) {
     try {
         const { transcript } = await processRecording({ audioBase64, mimeType, spaceId });
-        await finishRecordingIntoTranscript(spaceId, transcript);
+        await finishRecordingIntoTranscript(spaceId, transcript, durationMinutes);
     } catch (err) {
         alert(err.code === 'NO_API_KEY' ? 'No Gemini API key set yet.' : (err.message || "Something went wrong processing that recording — try again."));
     } finally {

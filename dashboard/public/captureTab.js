@@ -282,7 +282,7 @@ async function handleRecordingFileSelected(inputEl) {
             spaceId: activeSpaceId
         });
 
-        await finishRecordingIntoTranscript(activeSpaceId, transcript);
+        await finishRecordingIntoTranscript(activeSpaceId, transcript, durationSec != null ? durationSec / 60 : null);
     } catch (err) {
         addCaptureMessage(
             err.code === 'NO_API_KEY'

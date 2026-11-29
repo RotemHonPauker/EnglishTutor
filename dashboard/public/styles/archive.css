@@ -34,9 +34,12 @@
     padding: 4px 0;
 }
 
-/* Explains the automatic sweep (localDb.js's sweepCardsIntoArchive). */
+/* Explains the automatic sweep (localDb.js's sweepCardsIntoArchive).
+   Horizontal padding only — #table-area's gap (table.css) supplies all
+   the vertical spacing around it now, consistent with every other
+   section on this screen. */
 #archive-sweep-note {
-    padding: 0 12px 10px;
+    padding: 0 12px;
     font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--text-muted);

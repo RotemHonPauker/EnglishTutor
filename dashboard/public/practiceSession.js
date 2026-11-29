@@ -623,6 +623,7 @@ async function advancePracticeAfterDecision(shouldDelete) {
     } catch (err) {
         alert('Something went wrong saving that — continuing anyway.');
     }
+    if (typeof incrementCardsPracticedToday === 'function') await incrementCardsPracticedToday();
     advancePracticeStep();
 }
 

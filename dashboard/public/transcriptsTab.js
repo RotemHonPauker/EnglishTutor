@@ -52,10 +52,15 @@ async function renderTranscriptsTab() {
 
 // ===== Turning a finished recording into a transcript =====
 // Shared by the Add tab's file-upload Record mode (captureTab.js) and the
-// global record button (globalRecord.js).
-async function finishRecordingIntoTranscript(spaceId, transcriptText) {
+// global record button (globalRecord.js). durationMinutes logs toward the
+// Practice tab's weekly row (localDb.js's addRecordedMinutes) — pass null
+// when the recording's length couldn't be determined.
+async function finishRecordingIntoTranscript(spaceId, transcriptText, durationMinutes) {
     const activeSlot = typeof findActiveSlotNow === 'function' ? await findActiveSlotNow() : null;
     await createTranscript({ spaceId, content: transcriptText, slotId: activeSlot?.id || null });
+    if (typeof addRecordedMinutes === 'function' && durationMinutes != null) {
+        await addRecordedMinutes(durationMinutes);
+    }
 
     if (spaceId !== activeSpaceId) {
         await setActiveSpace(spaceId);
