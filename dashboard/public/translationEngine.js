@@ -37,7 +37,7 @@ const translatePhrase = (function () {
         return section;
     }
 
-    // Returns { correctedSource, variant1, variant2, slotId }.
+    // Returns { correctedSource, variant1, variant2, sentencePairs, slotId }.
     return async function translatePhrase(sourceText, spaceId) {
         const spaceFields = await getSpaceRuleFields(spaceId);
 
@@ -67,6 +67,8 @@ const translatePhrase = (function () {
             correctedSource: result.correctedSource,
             variant1: result.variant1,
             variant2: result.variant2,
+            // Gemini's own alignment (promptTemplates.js's Step 3).
+            sentencePairs: Array.isArray(result.sentencePairs) ? result.sentencePairs : [],
             slotId
         };
     };

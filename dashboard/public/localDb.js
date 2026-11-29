@@ -340,58 +340,44 @@ const getSpaceRuleFields = async (spaceId) => {
 
 // --- Transcripts --------------------------------------------------------
 
-// A transcript with no `pinned` field at all predates the pinning feature
-// — treated as pinned too, so every transcript that existed before this
-// shipped is automatically protected with no separate migration needed.
-const isTranscriptPinned = (t) => t.pinned !== false;
-
 const getTranscripts = async (spaceId) => {
     const rows = await idbGetAllByIndex('transcripts', 'space_id', spaceId);
     return sortByCreatedAt(rows, false);
 };
 
-const createTranscript = async ({ spaceId, content, slotId, suggestions }) => {
+const getTranscriptById = async (id) => idbGet('transcripts', id);
+
+const createTranscript = async ({ spaceId, content, slotId }) => {
     const row = {
         id: newId(),
         space_id: spaceId,
         content,
         slot_id: slotId || null,
-        suggestions: suggestions || [],
-        pinned: false,
+        translation: null, // filled in once by saveTranscriptTranslation below
         created_at: new Date().toISOString()
     };
     return idbPut('transcripts', row);
 };
 
-const setTranscriptPinned = async (id, pinned) => {
+// Caches the raw translatePhrase result (not the derived sentence pairs),
+// so a later change to the splitting/merging rules still applies next time.
+const saveTranscriptTranslation = async (id, translation) => {
     const existing = await idbGet('transcripts', id);
-    if (!existing) throw notFoundError('transcripts', id);
-    const updated = { ...existing, pinned: !!pinned };
-    return idbPut('transcripts', updated);
+    if (!existing) return null;
+    return idbPut('transcripts', { ...existing, translation });
 };
+
+// Existing at all means pending — deleted the moment it's dealt with
+// (transcriptsTab.js). Across every space, not just the active one.
+const getPendingTranscripts = async () => sortByCreatedAt(await idbGetAll('transcripts'), true);
+
+const hasPendingTranscript = async () => (await getPendingTranscripts()).length > 0;
 
 const deleteTranscript = async (id) => {
     const existing = await idbGet('transcripts', id);
     if (!existing) return null;
     await idbDelete('transcripts', id);
     return existing;
-};
-
-// A transcript older than this is hard-deleted the next time this runs
-// (app.js startup, and the Transcripts tab list load), unless pinned.
-const TRANSCRIPT_RETENTION_MS = 24 * 60 * 60 * 1000;
-
-const deleteExpiredTranscripts = async () => {
-    const cutoff = Date.now() - TRANSCRIPT_RETENTION_MS;
-    const all = await idbGetAll('transcripts');
-    const expired = all.filter(t => !isTranscriptPinned(t) && new Date(t.created_at).getTime() < cutoff);
-    if (!expired.length) return;
-
-    const db = await openDb();
-    const tx = db.transaction('transcripts', 'readwrite');
-    const store = tx.objectStore('transcripts');
-    for (const t of expired) store.delete(t.id);
-    await txDone(tx);
 };
 
 // --- Dictionary ---------------------------------------------------------
@@ -447,7 +433,7 @@ const setDictionaryEntryStarred = async (id, starred) => {
 const ARCHIVE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 1 week
 
 // No `starred` field at all (a card predating this feature) counts as
-// protected too, same back-compat spirit as isTranscriptPinned.
+// protected too — missing means "treat as if the feature always applied".
 const isCardProtectedFromArchive = (card) => card.starred !== false;
 
 const sweepCardsIntoArchive = async () => {

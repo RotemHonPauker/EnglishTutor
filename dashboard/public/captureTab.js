@@ -59,13 +59,23 @@ function applyAddInputModeUI(mode, btnEl) {
 function refreshCaptureLog(previousMode) {
     if (previousMode === addInputMode) return;
     if (addInputMode === 'record') {
-        captureLog.innerHTML = `<div class="recording-info-note">📁<br>Pick an audio file you already have — for recording live instead, use the red button at the bottom of the screen.<br>Recordings are limited to up to 15 minutes.<br>Once it's processed, you'll land straight on its transcript. Just select whichever lines you want to translate.</div>`;
+        captureLog.innerHTML = `<div class="recording-info-note">📁<br>Pick an audio file you already have — for recording live instead, use the red button at the bottom of the screen.<br>Recordings are limited to up to 7 minutes.<br>Once it's processed, you'll land straight on its transcript. Just select whichever lines you want to translate.</div>`;
     } else {
         captureLog.innerHTML = '';
     }
 }
 
-function startRecordingUpload() {
+// Same pending-transcript block the global record button enforces
+// (globalRecord.js's toggleGlobalRecording) — a recording still waiting to
+// be reviewed blocks this upload path too, since it's just another way in
+// to the same backlog.
+async function startRecordingUpload() {
+    const pending = await getPendingTranscripts();
+    if (pending.length) {
+        showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+        await loadTranscriptsTabList();
+        return;
+    }
     document.getElementById('recording-file-input').click();
 }
 
@@ -252,9 +262,9 @@ async function handleRecordingFileSelected(inputEl) {
     langBtns.forEach(b => b.disabled = true);
 
     try {
-        // Same 15-minute cap the live recorder enforces (globalRecord.js's
+        // Same cap the live recorder enforces (globalRecord.js's
         // MAX_GLOBAL_RECORDING_MS) — a long existing file can bypass that otherwise.
-        const maxMs = typeof MAX_GLOBAL_RECORDING_MS === 'number' ? MAX_GLOBAL_RECORDING_MS : 15 * 60 * 1000;
+        const maxMs = typeof MAX_GLOBAL_RECORDING_MS === 'number' ? MAX_GLOBAL_RECORDING_MS : 7 * 60 * 1000;
         const durationSec = await getAudioDurationSeconds(file).catch(() => null);
         if (durationSec != null && Number.isFinite(durationSec) && durationSec * 1000 > maxMs) {
             const maxMinutes = Math.round(maxMs / 60000);

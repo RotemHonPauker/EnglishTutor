@@ -1,228 +1,112 @@
-/* transcripts.css — the Transcripts tab (transcriptsTab.js). Two sub-views
-   share #view-transcripts, toggled by display:none/flex: the compact list
-   (#transcripts-tab-list-view) and the focused editor
-   (#transcripts-tab-editor-view). */
+/* transcripts.css — the Transcripts tab (transcriptsTab.js). Styled to read
+   as the same card as #practice-modal (practice.css). */
 
+/* No display here — an ID-level display would out-specificity the
+   .view/.view.active show-hide toggle and stay visible under every tab. */
 #view-transcripts {
     overflow: hidden;
+    padding: 16px;
 }
 
-#transcripts-tab-list-view {
+#transcript-review-view {
     flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     min-height: 0;
-}
-
-#transcripts-tab-explainer {
-    flex-shrink: 0;
-    padding: 10px 14px;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--divider-soft);
-}
-
-#transcripts-tab-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.transcript-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-inline-start: 4px solid var(--border);
     border-radius: 12px;
-    padding: 10px 12px;
-    cursor: pointer;
 }
 
-.transcript-row-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.transcript-row-time {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-}
-
-.transcript-row-preview {
-    font-size: 0.875rem;
-    color: var(--text-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.transcript-row button {
-    flex-shrink: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
-    font-size: 16px;
-    padding: 2px;
-}
-
-.transcript-pin-btn.pinned {
-    color: #f59e0b;
-}
-
-/* ===== Focused editor ===== */
-
-#transcripts-tab-editor-view {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    min-height: 0;
-    /* Clears the zone the global record button pokes into (tabs.css's
-       .global-record-btn negative margin), so it never covers Send. */
-    padding-bottom: 28px;
-}
-
-#transcripts-tab-editor-header {
+#transcript-review-header {
     flex-shrink: 0;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--divider-soft);
 }
 
-#transcripts-tab-editor-header button {
-    border: none;
-    background: none;
-    cursor: pointer;
-    font-size: 0.875rem;
-    color: var(--text-2);
-    padding: 4px 6px;
-}
-
-#transcripts-tab-range-btn.active {
-    color: #2563eb;
-}
-
-#transcripts-tab-editor-label {
+#transcript-review-progress {
     flex: 1;
-    min-width: 0;
     font-size: 0.8125rem;
     color: var(--text-muted);
 }
 
-#transcripts-tab-editor-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 16px;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--text);
-    white-space: pre-wrap;
-}
-
-/* ===== Per-sentence tap targets =====
-   suggested-level-1/2 are the AI's own suggestions (a visual hint only);
-   .selected is the current pick; .sent is already turned into a card this
-   time the editor's open; .range-anchor is the start of an in-progress
-   2-tap range pick. */
-
-.transcript-sentence {
-    cursor: pointer;
-    border-radius: 3px;
-    transition: background 0.1s;
-}
-
-.transcript-sentence.suggested-level-1 {
-    background: rgba(37, 99, 235, 0.16);
-}
-
-.transcript-sentence.suggested-level-2 {
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-decoration-color: var(--text-faint);
-    text-underline-offset: 3px;
-}
-
-.transcript-sentence.selected {
-    background: rgba(37, 99, 235, 0.35);
-}
-
-/* Inset shadow, not an outline, to avoid clipping in a scrolling container. */
-.transcript-sentence.range-anchor {
-    box-shadow: inset 0 0 0 1px var(--accent-text);
-}
-
-.transcript-sentence.sent {
-    cursor: default;
-    opacity: 0.4;
-    text-decoration: none;
-}
-
-/* ===== Selection -> send bar ===== */
-
-#transcripts-tab-selection-bar {
-    flex-shrink: 0;
+#transcript-review-level-toggle {
     display: flex;
-    align-items: flex-end;
-    gap: 12px;
-    padding: 12px 14px;
-    margin: 0 12px 10px;
-    background: rgba(37, 99, 235, 0.14);
-    border: 1px solid rgba(37, 99, 235, 0.35);
-    border-radius: 12px;
+    gap: 6px;
 }
 
-#transcripts-tab-selection-preview {
+#transcript-review-level-toggle .level-badge {
+    opacity: 0.45;
+}
+
+#transcript-review-level-toggle .level-badge.active {
+    opacity: 1;
+}
+
+#transcript-review-body {
     flex: 1;
-    min-width: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: normal;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--accent-text);
-}
-
-#transcripts-tab-selection-bar button {
-    flex-shrink: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    padding: 9px 18px;
-    white-space: nowrap;
-}
-
-#transcripts-tab-selection-bar button:disabled {
-    opacity: 0.35;
-    cursor: default;
-}
-
-/* ===== Result/error log — reuses .capture-log-item (capture.css) ===== */
-
-#transcripts-tab-log {
-    flex-shrink: 0;
-    max-height: 30vh;
     overflow-y: auto;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
 }
 
-#transcripts-tab-log:empty {
-    display: none;
+#transcript-review-body.loading,
+#transcript-review-body.empty {
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.review-text {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.review-text.review-translation {
+    font-size: 1.0625rem;
+    color: var(--text-muted);
+}
+
+.review-sentence-source,
+.review-sentence-translation {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 3px;
+    margin: -1px -3px;
+}
+
+.review-sentence-source.selected,
+.review-sentence-translation.selected {
+    background: rgba(37, 99, 235, 0.25);
+}
+
+#transcript-review-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    /* Clears the zone the global record button pokes into (tabs.css's
+       .global-record-btn negative margin), so it never covers Save. */
+    padding-bottom: 28px;
+    border-top: 1px solid var(--divider-soft);
+}
+
+#transcript-review-footer button:disabled {
+    opacity: 0.35;
+    cursor: default;
 }

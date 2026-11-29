@@ -7,7 +7,7 @@
 // (finishRecordingIntoTranscript) loaded first.
 
 const RECORDING_SUPPORTED = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-const MAX_GLOBAL_RECORDING_MS = 15 * 60 * 1000;
+const MAX_GLOBAL_RECORDING_MS = 7 * 60 * 1000;
 
 let globalRecordState = 'idle'; // 'idle' | 'picking' | 'recording' | 'processing'
 let globalMediaRecorder = null;
@@ -31,8 +31,18 @@ function initGlobalRecordButton() {
     btn.addEventListener('click', toggleGlobalRecording);
 }
 
-function toggleGlobalRecording() {
+async function toggleGlobalRecording() {
     if (globalRecordState === 'idle') {
+        // A transcript still waiting to be reviewed blocks a new recording
+        // outright — straight to the Transcripts tab, which shows its
+        // review screen immediately (transcriptsTab.js's renderTranscriptsTab).
+        const pending = await getPendingTranscripts();
+        if (pending.length) {
+            showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+            await loadTranscriptsTabList();
+            return;
+        }
+
         openRecordRoutinePicker((spaceId) => {
             globalRecordSpaceId = spaceId;
             startGlobalRecording();

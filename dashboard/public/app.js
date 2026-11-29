@@ -47,12 +47,26 @@ async function clearTtsForDeletedCards({ phraseIds, dictionaryIds }) {
     }
 }
 
+// One-time cleanup of transcripts left over from before this review system
+// existed. Converts every old transcript to cards verbatim, except the most
+// recent one, left pending for the review screen.
+async function migrateLegacyPendingTranscripts() {
+    if (typeof getPendingTranscripts !== 'function' || typeof convertTranscriptToCardsVerbatim !== 'function') return;
+    const pending = await getPendingTranscripts(); // oldest first
+    const toMigrate = pending.slice(0, -1);
+    for (const transcript of toMigrate) {
+        try {
+            await convertTranscriptToCardsVerbatim(transcript);
+        } catch (err) {
+            // Leaves that one transcript pending rather than losing it —
+            // it'll just come up for review normally next time.
+        }
+    }
+}
+
 window.onload = async () => {
     await waitForGeminiKey();
 
-    if (typeof deleteExpiredTranscripts === 'function') {
-        await deleteExpiredTranscripts();
-    }
     if (typeof unarchiveLegacyCards === 'function') {
         await unarchiveLegacyCards();
     }
@@ -63,6 +77,7 @@ window.onload = async () => {
         const deleted = await deleteExpiredArchivedCards();
         await clearTtsForDeletedCards(deleted);
     }
+    await migrateLegacyPendingTranscripts();
 
     await loadSpaces();
     if (typeof applyDictionaryModeUI === 'function') {
@@ -71,6 +86,15 @@ window.onload = async () => {
     await loadTable();
     if (typeof loadSlotsScreen === 'function') {
         await loadSlotsScreen();
+    }
+
+    // A transcript still waiting to be reviewed — land on the Transcripts tab.
+    if (typeof getPendingTranscripts === 'function') {
+        const pending = await getPendingTranscripts();
+        if (pending.length) {
+            showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+            await loadTranscriptsTabList();
+        }
     }
 };
 

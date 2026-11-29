@@ -28,11 +28,11 @@
     <link rel="stylesheet" href="styles/spaceRules.css">
     <link rel="stylesheet" href="styles/slots.css">
     <link rel="stylesheet" href="styles/practice.css">
-    <link rel="stylesheet" href="styles/transcripts.css">
     <link rel="stylesheet" href="styles/tabs.css">
     <link rel="stylesheet" href="styles/capture.css">
     <link rel="stylesheet" href="styles/dictionary.css">
     <link rel="stylesheet" href="styles/archive.css">
+    <link rel="stylesheet" href="styles/transcripts.css">
 
     <!-- scope/serviceWorkerPath must spell out "EnglishTutor/sw.js" from the
          site root — GitHub Pages serves this from a project subpath, and a
@@ -219,25 +219,21 @@
 
     <!-- TRANSCRIPTS VIEW -->
     <div id="view-transcripts" class="view">
-        <div id="transcripts-tab-list-view">
-            <div id="transcripts-tab-explainer">🎙️ Recordings are transcribed here. Transcripts are kept for 24 hours, then deleted automatically — pin ⭐ any you want to keep longer.</div>
-            <div id="transcripts-tab-list"></div>
-        </div>
-        <div id="transcripts-tab-editor-view" style="display:none">
-            <div id="transcripts-tab-editor-header">
-                <button onclick="closeTranscriptEditor()">← Back</button>
-                <span id="transcripts-tab-editor-label"></span>
-                <button id="transcripts-tab-select-all-btn" title="Select or clear every sentence" onclick="toggleSelectAllSentences()">Select all</button>
-                <button id="transcripts-tab-range-btn" title="Select a range: tap this, then tap the first and last sentence" onclick="startRangeSelect()">[ ]</button>
-                <button class="transcript-pin-btn" id="transcripts-tab-pin-btn" title="Pin — protect from the 24h auto-delete" onclick="toggleOpenTranscriptPinned()">☆</button>
-                <button title="Delete transcript" onclick="deleteOpenTranscript()">🗑️</button>
+        <div id="transcript-review-view">
+            <div id="transcript-review-header">
+                <span id="transcript-review-progress"></span>
+                <div id="transcript-review-level-toggle">
+                    <button type="button" class="level-badge level-1" id="transcript-review-level-1-btn" onclick="setReviewLevel(1)">Level 1</button>
+                    <button type="button" class="level-badge level-2" id="transcript-review-level-2-btn" onclick="setReviewLevel(2)">Level 2</button>
+                </div>
             </div>
-            <div id="transcripts-tab-editor-body" dir="rtl"></div>
-            <div id="transcripts-tab-selection-bar" style="display:none">
-                <span id="transcripts-tab-selection-preview" dir="auto"></span>
-                <button class="primary" id="transcripts-tab-send-btn" onclick="submitTranscriptSelection()">➤ Send</button>
+            <div id="transcript-review-body"></div>
+            <div id="transcript-review-footer">
+                <button type="button" id="transcript-review-discard-rest-btn" onclick="discardRestReviewChunks()">Discard the rest</button>
+                <button type="button" id="transcript-review-approve-rest-btn" onclick="approveRestReviewChunks()">Approve the rest</button>
+                <button type="button" id="transcript-review-discard-btn" onclick="discardReviewChunk()">Discard</button>
+                <button type="button" class="primary" id="transcript-review-save-btn" onclick="saveReviewChunkAsCard()">Save</button>
             </div>
-            <div id="transcripts-tab-log"></div>
         </div>
     </div>
 

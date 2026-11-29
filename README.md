@@ -71,7 +71,7 @@ A single red button sits in the middle of the bottom tab bar; tap it, pick which
 
 On browsers without in-browser recording support (iOS Safari, mainly), this button is hidden, and the Add tab's own 🎙️ Record mode (below) — picking an existing recording file instead — is the way in.
  
-Either way, as soon as a recording finishes processing, the app jumps straight to the **Transcripts** tab with that fresh transcript already open, ready to pick lines out of.
+Either way, as soon as a recording finishes processing, the app jumps straight to the **Transcripts** tab with that fresh transcript already open, ready to pick lines out of. Only one transcript can be pending review at a time — tapping the record button while one's still waiting takes you straight back to it instead of starting a new recording.
 
 
 ### ➕ Add tab
@@ -121,15 +121,17 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
 
 ### 🎙️ Transcripts tab
 
-Every recording lands here as its own entry, kept for 24 hours and then deleted automatically; tap ⭐ on one to pin it and keep it indefinitely.
+A recording lands here as a transcript waiting to be reviewed, and stays until you've gone all the way through it.
 
-Opening a transcript shows its text broken up into individual, tappable sentences — this is how you pick which lines actually become phrase cards:
+The whole transcript is translated once up front, then broken into chunks of a few sentences at a time.
 
-- **Tap a sentence** to select/deselect it.
-- **Select all**, then deselect the few exceptions — handy when most of a recording is worth keeping (reading a story aloud, practicing for an interview).
-- **[ ] Range** — tap it, then tap the first and last sentence you want, and everything between gets selected in one go.
-- **AI suggestions**: the AI also highlights sentences worth a card — solid for a strong candidate, dotted for a maybe. Just a hint: nothing is created without a tap, and picking lines by hand always works too.
-- **➤ Send** translates and saves everything currently selected, one at a time, logging each result right there — repeat for as many batches as you like, the transcript stays open throughout.
+- **Tap a sentence** to select it.
+- **Save** turns the current chunk into one phrase card — just the sentences you tapped, or the whole chunk as shown if you haven't tapped anything.
+- **Discard** drops the current chunk with no card, and moves to the next one.
+- **Approve the rest** saves the current chunk and everything still left in the transcript, each as its own card, verbatim — no more picking.
+- **Discard the rest** drops the current chunk and everything still left, with no cards made from any of it. Anything already saved earlier in the same review stays saved.
+
+Either of the "...the rest" buttons ends the review right there — the transcript is gone, and whatever's pending (if anything new has come in) is what you see next.
 
 ### 🔩 Setup tab
 

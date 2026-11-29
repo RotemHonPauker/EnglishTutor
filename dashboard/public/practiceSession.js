@@ -310,7 +310,7 @@ function splitIntoSentenceUnits(text) {
 
 // A fragment this short gets folded into its neighbor rather than stand
 // alone as its own unit. Measured in words, not characters.
-const MIN_WORDS_PER_SENTENCE_UNIT = 8;
+const MIN_WORDS_PER_SENTENCE_UNIT = 6;
 
 function countWords(text) {
     return (text || '').trim().split(/\s+/).filter(Boolean).length;

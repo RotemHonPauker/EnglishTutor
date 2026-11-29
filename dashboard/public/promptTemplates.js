@@ -23,12 +23,15 @@ If any \${sourceLanguage} words are mixed in, translate just those words into \$
 \${translationStep}
 \${spaceRulesSection}
 
+## Step 3: Align sentence-by-sentence
+Break "correctedSource" into its natural sentences or clauses (each at least a few words — fold a very short fragment into its neighbor rather than leaving it standing alone). For each one, give the exact portion of "variant1" and the exact portion of "variant2" that translates it, in "sentencePairs", in the same order — you are the one deciding where each sentence's translation actually falls in variant1/variant2, since that can differ from where \${sourceLanguage}'s own punctuation would suggest. Joining every "source" piece back together (with spaces) must reproduce "correctedSource" exactly, and likewise every "target1"/"target2" piece must reproduce "variant1"/"variant2" exactly — never drop, add, merge in extra content, or reorder anything when building this breakdown. If the phrase is only one sentence, "sentencePairs" is just that one entry.
+
 ## Phrase
 "\${phrase}"
 
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:
-{"correctedSource": "...", "variant1": "...", "variant2": "..."}`;
+{"correctedSource": "...", "variant1": "...", "variant2": "...", "sentencePairs": [{"source": "...", "target1": "...", "target2": "..."}]}`;
 
 const VARIANT_GUIDANCE_TEMPLATE = `Translate into two natural \${targetLanguage} variants that convey the same meaning but differ slightly in character. Guidance on how each variant should specifically sound is provided below, if this space has defined any.
 
