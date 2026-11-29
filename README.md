@@ -98,6 +98,7 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - A slot belonging to the **active** space is tappable: tap it to see just what you captured during that window, with its own phrase count shown right on the pill.
   - An extra **"Unlabeled"** pill (its own space's name shown underneath, same as a real slot) covers anything captured outside any window.
   - A slot belonging to a **different** space stays informational only — no count, nothing to tap.
+  - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Setup tab's Schedule section below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too (dimmed, same look as a disabled slot) so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A disabled (inactive) slot never shows up here, with or without that toggle on.
   - In a dictionary space (no slot concept at all), the whole strip is purely informational.
 - **Cards** have:
   - **Level / language code badge**: toggles which translation is shown — "Level 1"/"Level 2" in a progression space, or the actual language code (e.g. "EN"/"CS") in a bridge space, since there variant 2 is a different language, not a more advanced version of variant 1.
@@ -132,8 +133,8 @@ Not shown at all for a dictionary space.
 
 - **Appearance** — switch between **🌙 Dark** (default) and **☀️ Light** mode.
 - **Schedule** — this space's own time slots.
-  - Each slot has a name, a "Notify at" time (when the reminder fires), an "Active until" time (how long its window stays open for labeling anything captured during it), and a color shared across every space in the app, so no two slots anywhere clash.
-  - Each slot has its own on/off toggle for push reminders — turning one on is what triggers the browser's notification-permission prompt the first time.
+  - Each slot has a name, a "Notify at" time (when the reminder fires), an "Active until" time (how long its window stays open for labeling anything captured during it), a color shared across every space in the app (so no two slots anywhere clash), an **Active** toggle (push reminders on/off), and applies on **🏖️ Weekend**, **💼 Weekday**, or **🗓️ Both** days. All of this is set from inside the slot's own modal
+  - **"🗓️ Weekend"**, the smaller button next to "Add slot", decides which real days of the week count as the weekend for every slot's Weekend/Weekday/Both choice, app-wide (not per space).
   - See [🔔 Reminders](#-reminders-and-what-leaves-this-device) below for how the actual push works, and for a phone setting worth double-checking if a reminder isn't showing up.
   - **"Add slot"** sits right here in this section.
 - **Backup** — export or import all your data. See [💾 Backup](#-backup) below.
@@ -177,7 +178,7 @@ Since your data lives only on this device, **Backup** (in the Setup tab) is the 
 
 Reminders are the one feature that genuinely needs something outside this device: a push notification has to be delivered by someone while the app itself isn't running, which a purely local, no-backend app can't do on its own.
 
-**What actually leaves this device:** only a slot's name, its notify/active times, its color, this device's timezone, and a push-subscription id handed out by the browser's own push service (via OneSignal) — sent to a small Cloudflare Worker (`fraza-notify`) whenever a slot changes. The Worker runs on a schedule, decides which slots are due, and asks OneSignal's API to deliver the push — it's the only place holding OneSignal's own secret key.
+**What actually leaves this device:** only a slot's name, its notify/active times, its color, its Weekend/Weekday mode, this device's timezone, and a push-subscription id handed out by the browser's own push service (via OneSignal) — sent to a small Cloudflare Worker (`fraza-notify`) whenever a slot or the weekend-days setting changes. The Worker runs on a schedule, decides which slots are due, and asks OneSignal's API to deliver the push — it's the only place holding OneSignal's own secret key.
 
 There's no login or account tying this to you personally — the Worker just recognizes this browser by a random id it generates once and stores locally, same spirit as the device-scoped audio cache.
 

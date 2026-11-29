@@ -207,3 +207,9 @@
 #schedule-section .mode-toggle {
     padding: 0;
 }
+
+#schedule-section .mode-toggle .schedule-weekend-btn {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    font-size: 0.75rem;
+}

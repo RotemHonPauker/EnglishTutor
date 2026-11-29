@@ -78,6 +78,15 @@
     white-space: nowrap;
 }
 
+/* The slot's Weekend/Weekday mode badge (slots.js's renderSlotsList). */
+.slot-card-daymode {
+    flex-shrink: 0;
+    margin-inline-end: 8px;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+}
+
 .slot-enable-toggle {
     flex-shrink: 0;
     display: flex;
@@ -202,9 +211,51 @@
 
 #slot-modal .modal-header,
 #slot-modal .slot-time-field label,
+#slot-modal .slot-active-field label:first-child,
+#slot-modal .slot-daymode-field label,
 #slot-modal .slot-name-field label,
 #slot-modal .slot-color-field label {
     color: var(--text-2);
+}
+
+/* ===== Active toggle (slot modal) ===== */
+
+.slot-active-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.slot-active-field label:first-child {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.slot-active-field .slot-enable-toggle {
+    padding: 0;
+}
+
+/* ===== Day-mode toggle (slot modal) ===== */
+
+.slot-daymode-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.slot-daymode-field label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.slot-daymode-field .mode-toggle {
+    padding: 0;
 }
 
 .slot-name-field {
@@ -298,4 +349,24 @@
 .slot-modal-footer-right {
     display: flex;
     gap: 10px;
+}
+
+.practice-slot-pill.day-mismatch {
+    opacity: 0.55;
+}
+
+.practice-slot-other-days-toggle {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.practice-slot-other-days-toggle:hover {
+    color: var(--text-2);
 }

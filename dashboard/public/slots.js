@@ -1,5 +1,6 @@
 // slots.js — Schedule section (Setup tab): time-of-day slots for the
-// active Space. Needs localDb.js and spacesState.js loaded first.
+// active Space. Needs localDb.js, spacesState.js and weekendSettings.js
+// (slotMatchesDayMode) loaded first.
 
 let slots = []; // active space's own slots only
 
@@ -84,7 +85,10 @@ async function findActiveSlotNow() {
     const now = new Date();
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
     const all = await getAllSlots();
-    return all.find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes) || null;
+    return all.find(s =>
+        s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes &&
+        (typeof slotMatchesDayMode !== 'function' || slotMatchesDayMode(s, now))
+    ) || null;
 }
 
 // ===== Loading the Schedule section =====
@@ -110,6 +114,15 @@ async function loadSlotsScreen() {
 // selectedSlotBucketId: a slot id (active space only), 'unlabeled', or null.
 let selectedSlotBucketId = null;
 
+// Off by default — a slot that doesn't apply today is hidden from the
+// strip; this reveals it (dimmed) so it's still selectable as a filter.
+let showOtherDaySlots = false;
+
+function toggleShowOtherDaySlots() {
+    showOtherDaySlots = !showOtherDaySlots;
+    renderPracticeSlotsScroll();
+}
+
 async function renderPracticeSlotsScroll() {
     const bar = document.getElementById('practice-slots-scroll');
     const track = document.getElementById('practice-slots-scroll-track');
@@ -133,13 +146,14 @@ async function renderPracticeSlotsScroll() {
 
     const now = new Date();
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const matchesToday = (s) => (typeof slotMatchesDayMode !== 'function' || slotMatchesDayMode(s, now));
 
     if (filteringApplies) {
         const stillValid = selectedSlotBucketId === 'unlabeled'
             ? unlabeledCount > 0
             : ownSlots.some(s => s.id === selectedSlotBucketId);
         if (!stillValid) {
-            const activeOwnNow = ownSlots.find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes);
+            const activeOwnNow = ownSlots.filter(matchesToday).find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes);
             selectedSlotBucketId = activeOwnNow ? activeOwnNow.id : (ownSlots[0]?.id ?? (unlabeledCount > 0 ? 'unlabeled' : null));
         }
     }
@@ -149,16 +163,21 @@ async function renderPracticeSlotsScroll() {
         return;
     }
 
-    const active = enabled.find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes) || null;
-    const next = !active ? (enabled.find(s => s.start_minutes > nowMinutes) || null) : null;
+    const matchingEnabled = enabled.filter(matchesToday);
+    const active = matchingEnabled.find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes) || null;
+    const next = !active ? (matchingEnabled.find(s => s.start_minutes > nowMinutes) || null) : null;
 
-    const slotPillsHtml = enabled.map(s => {
+    const hasOtherDaySlots = enabled.some(s => !matchesToday(s));
+    const visibleSlots = showOtherDaySlots ? enabled : matchingEnabled;
+
+    const slotPillsHtml = visibleSlots.map(s => {
         const isOwn = filteringApplies && s.space_id === activeSpaceId;
         const isSelected = isOwn && s.id === selectedSlotBucketId;
         const isActive = !!active && s.id === active.id;
         const isNext = !!next && s.id === next.id;
+        const isDayMismatch = !matchesToday(s);
         const style = s.color ? `background:${s.color}; color:${getContrastColor(s.color)}; --slot-color:${s.color};` : '';
-        const classes = ['practice-slot-pill', isActive ? 'current' : '', isNext ? 'next' : '', isOwn ? 'selectable' : '', isSelected ? 'selected' : ''].filter(Boolean).join(' ');
+        const classes = ['practice-slot-pill', isActive ? 'current' : '', isNext ? 'next' : '', isOwn ? 'selectable' : '', isSelected ? 'selected' : '', isDayMismatch ? 'day-mismatch' : ''].filter(Boolean).join(' ');
         return `
         <div class="${classes}" style="${style}" ${isOwn ? `onclick="selectSlotBucket('${s.id}')"` : ''}>
             <span class="practice-slot-pill-time">${formatSlotRange(s.start_minutes, s.end_minutes)}</span>
@@ -178,7 +197,11 @@ async function renderPracticeSlotsScroll() {
         </div>
     ` : '';
 
-    track.innerHTML = slotPillsHtml + unlabeledPillHtml;
+    const otherDaysToggleHtml = hasOtherDaySlots ? `
+        <div class="practice-slot-other-days-toggle" onclick="toggleShowOtherDaySlots()">${showOtherDaySlots ? '«  Hide other days' : 'Show other days  »'}</div>
+    ` : '';
+
+    track.innerHTML = slotPillsHtml + unlabeledPillHtml + otherDaysToggleHtml;
 }
 
 function selectSlotBucket(id) {
@@ -236,16 +259,14 @@ function renderSlotsList() {
     list.innerHTML = slots.map(s => {
         const enabled = s.enabled !== false;
         const colorStyle = s.color ? `border-inline-start-color:${s.color}` : '';
+        const dayModeLabel = s.day_mode === 'weekday' ? '💼 Weekday' : (s.day_mode === 'weekend' ? '🏖️ Weekend' : '🗓️ Both');
         return `
         <div class="slot-card${enabled ? '' : ' disabled'}" style="${colorStyle}">
             <div class="slot-card-main" onclick="openSlotModal('${s.id}')">
                 <div class="slot-card-time">${formatSlotRange(s.start_minutes, s.end_minutes)}</div>
                 <div class="slot-card-text">${escapeHtml(s.name || '')}</div>
+                ${dayModeLabel ? `<div class="slot-card-daymode">${dayModeLabel}</div>` : ''}
             </div>
-            <label class="slot-enable-toggle" title="${enabled ? 'Time slot on — tap to turn off' : 'Time slot off — tap to turn on'}">
-                <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleSlotEnabled('${s.id}', ${enabled})">
-                <span class="slot-enable-toggle-track"></span>
-            </label>
         </div>
         `;
     }).join('');
@@ -255,6 +276,16 @@ function renderSlotsList() {
 
 let editingSlotId = null;
 let selectedSlotColor = null;
+// 'weekend' | 'weekday' | 'both' — the slot being edited right now.
+let selectedSlotDayMode = 'both';
+let slotWasEnabledOnOpen = true;
+
+function selectSlotDayMode(mode) {
+    selectedSlotDayMode = (mode === 'weekday' || mode === 'weekend') ? mode : 'both';
+    document.querySelectorAll('#slot-daymode-toggle .mode-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.daymode === selectedSlotDayMode);
+    });
+}
 
 async function openSlotModal(slotId) {
     const active = typeof getActiveSpace === 'function' ? getActiveSpace() : null;
@@ -273,6 +304,12 @@ async function openSlotModal(slotId) {
     document.getElementById('slot-name-input').value = slot ? (slot.name || '') : '';
     document.getElementById('slot-modal-error').style.display = 'none';
     document.getElementById('slot-modal-error').textContent = '';
+
+    slotWasEnabledOnOpen = slot ? (slot.enabled !== false) : true;
+    const activeToggle = document.getElementById('slot-active-toggle');
+    if (activeToggle) activeToggle.checked = slotWasEnabledOnOpen;
+
+    selectSlotDayMode(slot ? (slot.day_mode === 'weekday' ? 'weekday' : (slot.day_mode === 'weekend' ? 'weekend' : 'both')) : 'both');
 
     const deleteBtn = document.getElementById('slot-modal-delete-btn');
     if (deleteBtn) deleteBtn.style.display = slot ? '' : 'none';
@@ -325,9 +362,14 @@ function showSlotModalError(message) {
 
 async function submitSlot() {
     const isNewSlot = !editingSlotId;
+    const activeToggle = document.getElementById('slot-active-toggle');
+    const nowEnabled = activeToggle ? activeToggle.checked : true;
+    // Only request push permission on an actual off->on transition (or a
+    // brand-new slot, which is the same thing) — never on every save.
+    const turningOn = nowEnabled && (isNewSlot || !slotWasEnabledOnOpen);
 
     // Must fire close to the click or Chrome won't show the permission prompt.
-    const permissionPromise = (isNewSlot && typeof requestNotificationPermission === 'function')
+    const permissionPromise = (turningOn && typeof requestNotificationPermission === 'function')
         ? requestNotificationPermission()
         : null;
 
@@ -355,7 +397,7 @@ async function submitSlot() {
         return;
     }
 
-    const conflict = await findOverlappingSlot({ startMinutes, endMinutes, excludeId: editingSlotId });
+    const conflict = await findOverlappingSlot({ startMinutes, endMinutes, excludeId: editingSlotId, dayMode: selectedSlotDayMode });
     if (conflict) {
         const conflictSpace = (typeof spaces !== 'undefined' ? spaces : []).find(s => s.id === conflict.space_id);
         const conflictRoutineName = conflictSpace ? conflictSpace.name : 'another space';
@@ -365,9 +407,9 @@ async function submitSlot() {
 
     try {
         if (editingSlotId) {
-            await updateSlot({ id: editingSlotId, startMinutes, endMinutes, name, color: selectedSlotColor });
+            await updateSlot({ id: editingSlotId, startMinutes, endMinutes, name, color: selectedSlotColor, dayMode: selectedSlotDayMode, enabled: nowEnabled });
         } else {
-            await createSlot({ spaceId: activeSpaceId, startMinutes, endMinutes, name, color: selectedSlotColor });
+            await createSlot({ spaceId: activeSpaceId, startMinutes, endMinutes, name, color: selectedSlotColor, dayMode: selectedSlotDayMode, enabled: nowEnabled });
         }
     } catch (err) {
         showSlotModalError(err.message || 'Failed to save time slot.');
@@ -375,24 +417,6 @@ async function submitSlot() {
     }
 
     closeSlotModal();
-    await loadSlotsScreen();
-
-    if (permissionPromise) await permissionPromise;
-    if (typeof syncSlotsToNotifyServer === 'function') await syncSlotsToNotifyServer();
-}
-
-async function toggleSlotEnabled(id, wasEnabled) {
-    const permissionPromise = (!wasEnabled && typeof requestNotificationPermission === 'function')
-        ? requestNotificationPermission()
-        : null;
-
-    try {
-        await setSlotEnabled(id, !wasEnabled);
-    } catch (err) {
-        alert('Failed to update time slot.');
-        await loadSlotsScreen();
-        return;
-    }
     await loadSlotsScreen();
 
     if (permissionPromise) await permissionPromise;

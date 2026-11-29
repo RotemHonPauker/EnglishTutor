@@ -115,6 +115,7 @@
                 <div id="space-rules-header">Schedule</div>
                 <div class="mode-toggle">
                     <button type="button" class="mode-toggle-btn active" onclick="openSlotModal(null)">Add slot</button>
+                    <button type="button" class="mode-toggle-btn active schedule-weekend-btn" onclick="openWeekendDaysModal()">🗓️ Weekend</button>
                 </div>
                 <div id="slots-permission-warning" class="slots-permission-warning" style="display:none">
                     🔕 Notifications are blocked in this browser — your time slots are set, but won't actually notify you until you allow notifications for this site in your browser settings.
@@ -399,6 +400,21 @@
     </div>
 </div>
 
+<div id="weekend-days-modal-overlay" style="display:none">
+    <div id="weekend-days-modal" class="confirm-modal">
+        <div class="modal-header">
+            <span>Which days are the weekend?</span>
+        </div>
+        <div class="weekend-days-intro">Mark the days that count as the weekend.<br>This applies to all your spaces.</div>
+        <div class="weekend-days-row" id="weekend-days-row"></div>
+        <div id="weekend-days-error" class="form-error" style="display:none"></div>
+        <div class="modal-footer">
+            <button onclick="closeWeekendDaysModal()">Cancel</button>
+            <button class="primary" onclick="saveWeekendDays()">Save</button>
+        </div>
+    </div>
+</div>
+
 <div id="slot-modal-overlay" style="display:none">
     <div id="slot-modal">
         <div class="modal-header">
@@ -415,6 +431,21 @@
             </div>
         </div>
         <div class="slot-time-explainer">The reminder fires once, at "Notify at." "Active until" just sets how long this slot's time window stays open for assigning anything you capture in it.</div>
+        <div class="slot-active-field">
+            <label>Active</label>
+            <label class="slot-enable-toggle" title="Turns push reminders for this slot on or off">
+                <input type="checkbox" id="slot-active-toggle" checked>
+                <span class="slot-enable-toggle-track"></span>
+            </label>
+        </div>
+        <div class="slot-daymode-field">
+            <label>Applies on</label>
+            <div class="mode-toggle" id="slot-daymode-toggle">
+                <button type="button" class="mode-toggle-btn" data-daymode="weekday" onclick="selectSlotDayMode('weekday')">💼 Weekday</button>
+                <button type="button" class="mode-toggle-btn" data-daymode="weekend" onclick="selectSlotDayMode('weekend')">🏖️ Weekend</button>
+                <button type="button" class="mode-toggle-btn" data-daymode="both" onclick="selectSlotDayMode('both')">🗓️ Both</button>
+            </div>
+        </div>
         <div class="slot-name-field">
             <label for="slot-name-input">Name</label>
             <input type="text" id="slot-name-input" maxlength="18" placeholder="e.g. Morning coffee" autocomplete="off">
@@ -465,6 +496,7 @@
 <script src="spaceRules.js"></script>
 <script src="dictionary.js"></script>
 <script src="phrasesTable.js"></script>
+<script src="weekendSettings.js"></script>
 <script src="slots.js"></script>
 <script src="practiceSession.js"></script>
 <script src="transcriptsTab.js"></script>

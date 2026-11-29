@@ -422,36 +422,52 @@ const deleteDictionaryEntry = async (id) => {
 };
 
 // --- Slots ----------------------------------------------------------------
-// A Slot is a time-of-day window (start/end stored as minutes-since-midnight),
-// a short name, the Space it belongs to, and its own color — a slot's color
-// is its identity, with colors shared from one app-wide pool so no two
-// slots anywhere share a color (MAX_SLOTS_TOTAL below).
+// A Slot: a time-of-day window, a name, a Space, a color (shared from one
+// app-wide pool, MAX_SLOTS_TOTAL below), and a day_mode ('weekend' |
+// 'weekday' | 'both') resolved against weekendSettings.js. No day_mode
+// means every day (a slot saved before this field existed).
 
 const MAX_SLOTS_TOTAL = 16;
 
+// A `ranges` array is a leftover from a brief multi-window experiment;
+// fall back to its first entry for sorting.
+function slotSortKey(slot) {
+    if (typeof slot.start_minutes === 'number') return slot.start_minutes;
+    if (Array.isArray(slot.ranges) && slot.ranges.length) return slot.ranges[0].start_minutes;
+    return 0;
+}
+
 const getSlots = async (spaceId) => {
     const rows = await idbGetAllByIndex('slots', 'space_id', spaceId);
-    return [...rows].sort((a, b) => a.start_minutes - b.start_minutes);
+    return [...rows].sort((a, b) => slotSortKey(a) - slotSortKey(b));
 };
 
 const getAllSlots = async () => {
     const rows = await idbGetAll('slots');
-    return [...rows].sort((a, b) => a.start_minutes - b.start_minutes);
+    return [...rows].sort((a, b) => slotSortKey(a) - slotSortKey(b));
 };
 
 function slotRangesOverlap(aStart, aEnd, bStart, bEnd) {
     return aStart < bEnd && bStart < aEnd;
 }
 
-// Checks across ALL spaces, not just the one being edited — two slots from
-// different spaces still conflict if their times overlap. excludeId lets
-// editing a slot compare against every other slot without flagging itself.
-const findOverlappingSlot = async ({ startMinutes, endMinutes, excludeId }) => {
+// A slot covering every day ('both', or no day_mode) conflicts with
+// anything; otherwise only the same explicit mode can land on the same day.
+function slotDayModesOverlap(dayModeA, dayModeB) {
+    if (!dayModeA || !dayModeB || dayModeA === 'both' || dayModeB === 'both') return true;
+    return dayModeA === dayModeB;
+}
+
+// Checks across ALL spaces. excludeId excludes the slot being edited.
+const findOverlappingSlot = async ({ startMinutes, endMinutes, excludeId, dayMode }) => {
     const all = await idbGetAll('slots');
-    return all.find(s => s.id !== excludeId && slotRangesOverlap(startMinutes, endMinutes, s.start_minutes, s.end_minutes)) || null;
+    return all.find(s => s.id !== excludeId
+        && slotRangesOverlap(startMinutes, endMinutes, s.start_minutes, s.end_minutes)
+        && slotDayModesOverlap(s.day_mode, dayMode)
+    ) || null;
 };
 
-const createSlot = async ({ spaceId, startMinutes, endMinutes, name, color }) => {
+const createSlot = async ({ spaceId, startMinutes, endMinutes, name, color, dayMode, enabled }) => {
     const existingCount = await idbCountAll('slots');
     if (existingCount >= MAX_SLOTS_TOTAL) {
         const err = new Error(`There's already a time slot for every available color (${MAX_SLOTS_TOTAL}) — delete one before adding another.`);
@@ -467,14 +483,14 @@ const createSlot = async ({ spaceId, startMinutes, endMinutes, name, color }) =>
         end_minutes: endMinutes,
         name,
         color: color || null,
-        enabled: true,
+        day_mode: dayMode === 'weekday' ? 'weekday' : (dayMode === 'weekend' ? 'weekend' : 'both'),
+        enabled: enabled !== false,
         created_at: new Date().toISOString()
     };
     return idbPut('slots', row);
 };
 
-// Doesn't touch `enabled` — only setSlotEnabled below changes that.
-const updateSlot = async ({ id, startMinutes, endMinutes, name, color }) => {
+const updateSlot = async ({ id, startMinutes, endMinutes, name, color, dayMode, enabled }) => {
     const existing = await idbGet('slots', id);
     if (!existing) throw notFoundError('slots', id);
     const updated = {
@@ -482,15 +498,11 @@ const updateSlot = async ({ id, startMinutes, endMinutes, name, color }) => {
         start_minutes: startMinutes,
         end_minutes: endMinutes,
         name,
-        color: color || null
+        color: color || null,
+        day_mode: dayMode === 'weekday' ? 'weekday' : (dayMode === 'weekend' ? 'weekend' : 'both'),
+        enabled: enabled !== false
     };
-    return idbPut('slots', updated);
-};
-
-const setSlotEnabled = async (id, enabled) => {
-    const existing = await idbGet('slots', id);
-    if (!existing) throw notFoundError('slots', id);
-    const updated = { ...existing, enabled: !!enabled };
+    delete updated.ranges;
     return idbPut('slots', updated);
 };
 

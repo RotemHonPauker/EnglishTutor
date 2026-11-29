@@ -46,6 +46,39 @@
     color: var(--text-muted);
 }
 
+/* ===== Weekend-days picker (weekendSettings.js) ===== */
+
+.weekend-days-intro {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.weekend-days-row {
+    display: flex;
+    gap: 6px;
+}
+
+.weekend-day-chip {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+}
+
+.weekend-day-chip.selected {
+    border-color: var(--chip-selected);
+    background: rgba(37, 99, 235, 0.18);
+    color: var(--accent-text);
+}
+
 .modal-footer {
     display: flex;
     justify-content: flex-end;
@@ -58,7 +91,8 @@
 #space-create-modal-overlay,
 #unsaved-rules-modal-overlay,
 #move-phrase-modal-overlay,
-#mode-mismatch-modal-overlay {
+#mode-mismatch-modal-overlay,
+#weekend-days-modal-overlay {
     position: fixed;
     inset: 0;
     background: var(--overlay);

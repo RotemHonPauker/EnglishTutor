@@ -2,8 +2,8 @@
 // stored copy of this device's slots/timezone/push-subscription-id up to
 // date. The Worker's own cron decides when a reminder actually fires and
 // talks to OneSignal directly; this file never does either.
-// Needs localDb.js (getAllSlots) and the OneSignal Web SDK (index.html's
-// window.OneSignalDeferred) loaded first.
+// Needs localDb.js (getAllSlots), weekendSettings.js (getWeekendDays) and
+// the OneSignal Web SDK (index.html's window.OneSignalDeferred) loaded first.
 
 const NOTIFY_WORKER_URL = 'https://fraza-notify.rotemhon.workers.dev';
 const DEVICE_ID_STORAGE_KEY = 'fraza-device-id';
@@ -46,17 +46,20 @@ async function syncSlotsToNotifyServer() {
     try {
         const allSlots = (typeof getAllSlots === 'function') ? await getAllSlots() : [];
         const oneSignalPlayerId = await getOneSignalSubscriptionId();
+        const weekendDays = (typeof getWeekendDays === 'function') ? getWeekendDays() : null;
 
         const body = {
             deviceId: getOrCreateDeviceId(),
             timezone: getDeviceTimezone(),
             oneSignalPlayerId,
+            weekendDays,
             slots: allSlots.map(s => ({
                 id: s.id,
                 name: s.name || '',
                 start_minutes: s.start_minutes,
                 end_minutes: s.end_minutes,
-                enabled: s.enabled !== false
+                enabled: s.enabled !== false,
+                day_mode: s.day_mode || null
             }))
         };
 
