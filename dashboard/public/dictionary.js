@@ -220,10 +220,10 @@ function renderDictionaryCards() {
         <div class="phrase-card dictionary-card">
             <div class="phrase-card-header">
                 <div class="phrase-card-icons">
+                    <button class="phrase-star-btn${e.starred ? ' starred' : ''}" title="${e.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="toggleDictionaryEntryStarred('${e.id}')">${e.starred ? '⭐' : '☆'}</button>
                     <button title="Delete word" onclick="deleteDictionaryRow('${e.id}')">🗑️</button>
                 </div>
                 <div class="phrase-card-badges">
-                    ${isCardOld(e) ? `<button class="old-badge" title="Created over a month ago — tap to delete" onclick="deleteDictionaryRow('${e.id}')">🕓 Old</button>` : ''}
                     <span class="dictionary-pos">${escapeHtml(e.part_of_speech || '')}</span>
                 </div>
             </div>
@@ -235,6 +235,19 @@ function renderDictionaryCards() {
             </div>
         </div>
     `).join('');
+}
+
+async function toggleDictionaryEntryStarred(id) {
+    const entry = allDictionaryEntries.find(e => e.id === id);
+    if (!entry) return;
+    const next = !entry.starred;
+    try {
+        await setDictionaryEntryStarred(id, next);
+        entry.starred = next;
+        renderDictionaryCards();
+    } catch (err) {
+        alert('Failed to update star');
+    }
 }
 
 function deleteDictionaryRow(id) {

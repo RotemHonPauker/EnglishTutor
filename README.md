@@ -103,11 +103,15 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
 - **Cards** have:
   - **Level / language code badge**: toggles which translation is shown — "Level 1"/"Level 2" in a progression space, or the actual language code (e.g. "EN"/"CS") in a bridge space, since there variant 2 is a different language, not a more advanced version of variant 1.
   - **Slot badge**: shows which time slot the card belongs to (or "Assign to slot" if it has none yet) — tap to reassign it.
-  - **Old badge**: a card created over a month ago gets a solid-blue "Old" pill — just a nudge to go delete it if it's not useful any more. Tapping it opens the same delete confirm as the 🗑️ icon; nothing is ever deleted automatically.
+  - **⭐ Star**: marks a card as protected from the automatic Archive sweep below — tap again to unstar it.
   - **✏️**: edit a phrase's wording, re-translating it in place.
   - **⇄**: move this one card into another space — moving is always a single-card action, there's no bulk "move several at once".
-  - **🗑️**: delete, with a confirm.
+  - **🗑️**: delete, with a confirm — immediate and permanent, unlike the automatic Archive below.
   - **🔊**: hear the shown variant spoken aloud — generated once on first play and cached on this device from then on.
+- **📦 Archive** — a cross-space archive for old, forgotten cards, opened via the box icon next to 🎯 Practice:
+  - A card (phrase or dictionary entry) a month old and not starred is swept into the Archive automatically the next time the app opens — nothing is ever deleted outright by this, and nothing you delete yourself (the 🗑️ icon, or Delete at the end of a practice drill) ever passes through it.
+  - Each archived item shows how long it's been there ("Today" / "Yesterday" / "N days ago") and a **Restore** button — restoring one un-archives it and stars it automatically, so it isn't swept right back in.
+  - Anything left in the Archive for a week is deleted for good, checked the same way (next app open) — or clear it all at once with **"Empty archive"**.
 - **🎯 Practice** — a short, self-graded practice session, the actual daily-review habit loop:
   - Tap it to pick a scope: a random sample from the whole space, specific time slots, or **✅ Select phrases** to hand-pick exact cards.
   - Practice sessions are kept short — around 5 minutes, up to 7 cards each — and that the automatic scopes (Random / time slots) prioritize whatever you haven't practiced in a while.

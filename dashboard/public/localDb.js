@@ -126,9 +126,9 @@ function notFoundError(storeName, id) {
     return new Error(`No row with id ${id} in ${storeName}`);
 }
 
-// A card older than CARD_OLD_MS just gets a visible "old" note on its own
-// card (phrasesTable.js/dictionary.js) — nothing here deletes anything
-// automatically.
+// A card older than CARD_OLD_MS, and not starred, gets swept into the
+// archive automatically (sweepCardsIntoArchive, below) instead of sitting
+// in the main list forgotten.
 const CARD_OLD_MS = 30 * 24 * 60 * 60 * 1000; // 1 month
 
 const isCardOld = (card) => Date.now() - new Date(card.created_at).getTime() > CARD_OLD_MS;
@@ -145,6 +145,8 @@ const saveSentence = async ({ sourceText, variant1, variant2, spaceId, slotId })
         slot_id: slotId || null,
         level: 1,
         last_practiced_at: null,
+        starred: false,
+        archived_at: null,
         tts_url_variant1: null,
         tts_url_variant2: null,
         created_at: new Date().toISOString()
@@ -219,17 +221,24 @@ const updatePhraseTtsFlag = async ({ id, variant, cached }) => {
 };
 
 // Flattens each phrase's slot_name/slot_color in, so callers can show a
-// card's color/label with no second lookup.
+// card's color/label with no second lookup. Archived phrases are excluded —
+// they only surface again through the Archive (archive.js's getArchivedItems).
 const getPhrases = async (spaceId) => {
     const [phrases, slots] = await Promise.all([
         idbGetAllByIndex('phrases', 'space_id', spaceId),
         idbGetAllByIndex('slots', 'space_id', spaceId)
     ]);
     const slotById = new Map(slots.map(s => [s.id, s]));
-    return sortByCreatedAt(phrases, false).map(p => {
+    return sortByCreatedAt(phrases.filter(p => !p.archived_at), false).map(p => {
         const slot = p.slot_id ? slotById.get(p.slot_id) : null;
         return { ...p, slot_name: slot?.name ?? null, slot_color: slot?.color ?? null };
     });
+};
+
+const setPhraseStarred = async (id, starred) => {
+    const existing = await idbGet('phrases', id);
+    if (!existing) throw notFoundError('phrases', id);
+    return idbPut('phrases', { ...existing, starred: !!starred });
 };
 
 // --- Spaces ---------------------------------------------------------------
@@ -387,9 +396,10 @@ const deleteExpiredTranscripts = async () => {
 
 // --- Dictionary ---------------------------------------------------------
 
+// Archived entries are excluded — same reasoning as getPhrases above.
 const getDictionaryEntries = async (spaceId) => {
     const rows = await idbGetAllByIndex('dictionary', 'space_id', spaceId);
-    return sortByCreatedAt(rows, false);
+    return sortByCreatedAt(rows.filter(d => !d.archived_at), false);
 };
 
 const saveDictionaryEntry = async ({ spaceId, sourceQuery, word, partOfSpeech, sourceSynonyms, exampleSentence, targetSynonyms }) => {
@@ -403,6 +413,8 @@ const saveDictionaryEntry = async ({ spaceId, sourceQuery, word, partOfSpeech, s
         example_sentence: exampleSentence,
         target_synonyms: targetSynonyms,
         last_practiced_at: null,
+        starred: false,
+        archived_at: null,
         created_at: new Date().toISOString()
     };
     return idbPut('dictionary', row);
@@ -419,6 +431,117 @@ const deleteDictionaryEntry = async (id) => {
     if (!existing) return null;
     await idbDelete('dictionary', id);
     return existing;
+};
+
+const setDictionaryEntryStarred = async (id, starred) => {
+    const existing = await idbGet('dictionary', id);
+    if (!existing) throw notFoundError('dictionary', id);
+    return idbPut('dictionary', { ...existing, starred: !!starred });
+};
+
+// --- Archive --------------------------------------------------------------
+// A card a month old (isCardOld) and not starred is swept in here
+// automatically; purged for good after ARCHIVE_RETENTION_MS. Cross-space,
+// same as the Archive view (archive.js's getArchivedItems).
+
+const ARCHIVE_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 1 week
+
+// No `starred` field at all (a card predating this feature) counts as
+// protected too, same back-compat spirit as isTranscriptPinned.
+const isCardProtectedFromArchive = (card) => card.starred !== false;
+
+const sweepCardsIntoArchive = async () => {
+    const now = new Date().toISOString();
+    for (const storeName of ['phrases', 'dictionary']) {
+        const rows = await idbGetAll(storeName);
+        const toArchive = rows.filter(r => !isCardProtectedFromArchive(r) && !r.archived_at && isCardOld(r));
+        if (!toArchive.length) continue;
+        const db = await openDb();
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        for (const row of toArchive) store.put({ ...row, archived_at: now });
+        await txDone(tx);
+    }
+};
+
+// Fixes up anything swept in before isCardProtectedFromArchive existed; a
+// no-op once that's done.
+const unarchiveLegacyCards = async () => {
+    for (const storeName of ['phrases', 'dictionary']) {
+        const rows = await idbGetAll(storeName);
+        const toRestore = rows.filter(r => r.archived_at && isCardProtectedFromArchive(r));
+        if (!toRestore.length) continue;
+        const db = await openDb();
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        for (const row of toRestore) store.put({ ...row, archived_at: null, starred: true });
+        await txDone(tx);
+    }
+};
+
+// Hard-deletes anything that's sat in the archive past ARCHIVE_RETENTION_MS.
+// Returns the ids deleted so the caller can also clear their cached TTS audio.
+const deleteExpiredArchivedCards = async () => {
+    const cutoff = Date.now() - ARCHIVE_RETENTION_MS;
+    const result = { phraseIds: [], dictionaryIds: [] };
+    for (const storeName of ['phrases', 'dictionary']) {
+        const rows = await idbGetAll(storeName);
+        const expired = rows.filter(r => r.archived_at && new Date(r.archived_at).getTime() < cutoff);
+        if (!expired.length) continue;
+        const db = await openDb();
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        for (const row of expired) store.delete(row.id);
+        await txDone(tx);
+        if (storeName === 'phrases') result.phraseIds = expired.map(r => r.id);
+        else result.dictionaryIds = expired.map(r => r.id);
+    }
+    return result;
+};
+
+// Cross-space list for the Archive modal, newest-archived last so the
+// longest-waiting items (closest to being purged) show first.
+const getArchivedItems = async () => {
+    const [phrases, dictionary, slots] = await Promise.all([
+        idbGetAll('phrases'),
+        idbGetAll('dictionary'),
+        idbGetAll('slots')
+    ]);
+    const slotById = new Map(slots.map(s => [s.id, s]));
+    const archivedPhrases = phrases.filter(p => p.archived_at).map(p => {
+        const slot = p.slot_id ? slotById.get(p.slot_id) : null;
+        return { ...p, _kind: 'phrase', slot_color: slot?.color ?? null };
+    });
+    const archivedDictionary = dictionary.filter(d => d.archived_at).map(d => ({ ...d, _kind: 'dictionary', slot_color: null }));
+    return [...archivedPhrases, ...archivedDictionary].sort((a, b) => new Date(a.archived_at) - new Date(b.archived_at));
+};
+
+// Restoring stars the item too, so it isn't swept right back into the
+// archive before it's been touched again.
+const restoreArchivedCard = async (kind, id) => {
+    const storeName = kind === 'dictionary' ? 'dictionary' : 'phrases';
+    const existing = await idbGet(storeName, id);
+    if (!existing) throw notFoundError(storeName, id);
+    return idbPut(storeName, { ...existing, archived_at: null, starred: true });
+};
+
+// Hard-deletes everything currently archived. Returns the ids deleted so
+// the caller can also clear their cached TTS audio.
+const emptyArchive = async () => {
+    const result = { phraseIds: [], dictionaryIds: [] };
+    for (const storeName of ['phrases', 'dictionary']) {
+        const rows = await idbGetAll(storeName);
+        const archived = rows.filter(r => r.archived_at);
+        if (!archived.length) continue;
+        const db = await openDb();
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        for (const row of archived) store.delete(row.id);
+        await txDone(tx);
+        if (storeName === 'phrases') result.phraseIds = archived.map(r => r.id);
+        else result.dictionaryIds = archived.map(r => r.id);
+    }
+    return result;
 };
 
 // --- Slots ----------------------------------------------------------------

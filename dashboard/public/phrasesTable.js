@@ -67,12 +67,12 @@ function renderTable() {
                 ${selectMode
                     ? `<input type="checkbox" class="phrase-select-checkbox" ${isSelected ? 'checked' : ''} ${selectionBlocked ? 'disabled' : ''} onclick="event.stopPropagation(); toggleCardSelection('${p.id}')">`
                     : `<div class="phrase-card-icons">
+                    <button class="phrase-star-btn${p.starred ? ' starred' : ''}" title="${p.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="togglePhraseStarred('${p.id}')">${p.starred ? '⭐' : '☆'}</button>
                     <button title="Delete phrase" onclick="deletePhraseRow('${p.id}')">🗑️</button>
                     <button title="Edit phrase" onclick="editPhraseRow('${p.id}')">✏️</button>
                     <button title="Move to another space" onclick="openMovePhraseModalForPhrase('${p.id}')">⇄</button>
                 </div>`}
                 <div class="phrase-card-badges">
-                    ${isCardOld(p) ? `<button class="old-badge" title="Created over a month ago — tap to delete" onclick="deletePhraseRow('${p.id}')" ${selectMode ? 'disabled' : ''}>🕓 Old</button>` : ''}
                     <button class="level-badge level-${level}" style="${badgeStyle}" title="${levelBadgeTitle}" onclick="toggleLevel('${p.id}')" ${selectMode ? 'disabled' : ''}>${levelBadgeLabel}</button>
                     <button class="slot-badge" style="${badgeStyle}" onclick="openSlotPicker('${p.id}')" ${selectMode ? 'disabled' : ''}>${badgeLabel}</button>
                 </div>
@@ -151,6 +151,21 @@ function editPhraseRow(id) {
     const phrase = allPhrases.find(p => p.id === id);
     if (!phrase) return;
     if (typeof startEditingPhrase === 'function') startEditingPhrase(phrase);
+}
+
+// ===== Starring (protects a card from the automatic archive sweep) =====
+
+async function togglePhraseStarred(id) {
+    const phrase = allPhrases.find(p => p.id === id);
+    if (!phrase) return;
+    const next = !phrase.starred;
+    try {
+        await setPhraseStarred(id, next);
+        phrase.starred = next;
+        renderTable();
+    } catch (err) {
+        alert('Failed to update star');
+    }
 }
 
 function deletePhraseRow(id) {

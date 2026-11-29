@@ -35,11 +35,33 @@ if (window.visualViewport) {
     window.addEventListener('resize', updateAppHeight);
 }
 
+// Clears any cached TTS audio for cards that were just hard-deleted by one
+// of the startup sweeps below (expired transcripts have no audio of their
+// own, so only the archive purge needs this).
+async function clearTtsForDeletedCards({ phraseIds, dictionaryIds }) {
+    for (const id of phraseIds) {
+        await deleteTtsBlobsForPhrase(id);
+    }
+    for (const id of dictionaryIds) {
+        if (typeof deleteTtsBlobForDictionaryEntry === 'function') await deleteTtsBlobForDictionaryEntry(id);
+    }
+}
+
 window.onload = async () => {
     await waitForGeminiKey();
 
     if (typeof deleteExpiredTranscripts === 'function') {
         await deleteExpiredTranscripts();
+    }
+    if (typeof unarchiveLegacyCards === 'function') {
+        await unarchiveLegacyCards();
+    }
+    if (typeof sweepCardsIntoArchive === 'function') {
+        await sweepCardsIntoArchive();
+    }
+    if (typeof deleteExpiredArchivedCards === 'function') {
+        const deleted = await deleteExpiredArchivedCards();
+        await clearTtsForDeletedCards(deleted);
     }
 
     await loadSpaces();
