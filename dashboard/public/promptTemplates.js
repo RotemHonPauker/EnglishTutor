@@ -108,9 +108,10 @@ If the attempt is entirely in \${sourceLanguage}, with no \${targetLanguage} in 
 ## Step 2: Polish their own attempt
 Otherwise, produce the closest possible correct \${targetLanguage} version of what they actually said — not a generic or idealized rewrite, and not necessarily matching the exact wording of the reference sentence above, but it must mean the same thing as the \${sourceLanguage} sentence they were asked to say. Keep their own wording, vocabulary and structure wherever it already correctly conveys that meaning in natural \${targetLanguage}; change only what's needed to fix grammar, phrasing, or a wrong word choice — a word that is grammatically fine but doesn't actually mean what they intended. Judge this against the \${sourceLanguage} sentence above, not just by whether their attempt reads smoothly on its own. When you do replace a word, pick the plain, natural word a person would actually say in everyday speech, not a more formal, technical or clinical-sounding synonym, even if that synonym is also technically correct.
 If a word or two was said in \${sourceLanguage} because they didn't know it in \${targetLanguage}, translate just that word or phrase into \${targetLanguage} and insert it in place.
+Silently fix capitalization (such as capitalizing the first letter of a sentence or "I") and punctuation to what \${targetLanguage} normally expects — never treat either as something "changed" for Step 3 below.
 
 ## Step 3: Mark your changes
-Wrap every word or phrase you changed or added — anything that differs from what they actually said — in ⟦ ⟧ delimiters. Leave everything unchanged from their attempt exactly as they wrote it, with no delimiters around it.
+Wrap every word or phrase you changed or added — anything that differs from what they actually said — in ⟦ ⟧ delimiters. Leave everything unchanged from their attempt exactly as they wrote it, with no delimiters around it. Do not wrap a word solely because its capitalization or punctuation differs from their attempt — only wrap it if the word itself changed.
 
 ## Output
 Respond ONLY with valid JSON, no other text, in one of these two exact shapes:

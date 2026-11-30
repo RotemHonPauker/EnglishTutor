@@ -34,49 +34,18 @@
     margin: auto 0;
 }
 
-/* ===== Scope picker (first screen) ===== */
-
-.practice-scope-options {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.practice-scope-btn {
-    width: 100%;
-    text-align: start;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    background: var(--surface-2);
-    color: var(--text-2);
-    font-size: 0.9375rem;
-    cursor: pointer;
-}
-
-.practice-scope-btn:hover {
-    background: var(--surface-3);
-}
-
-.practice-scope-btn.active {
-    border-width: 2px;
-    border-color: #2563eb;
-}
-
-/* Prefixed with #practice-modal-body (not !important) to match a base.css
-   rule's id+element specificity (#practice-modal-body div) id-for-id. */
-#practice-modal-body .practice-scope-notice {
-    line-height: 1.5;
-    color: var(--text-muted);
-    margin: 0 0 16px;
-}
-
-#practice-modal-body .practice-scope-notice div {
+/* One-line scope reminder shown throughout a session (startPracticeFlow's
+   one-tap entry has no scope-picker screen anymore, so this is the only
+   place that says what's being drilled) — same role/size as the other
+   standalone notes (archive-sweep-note, weekly-progress-legend). */
+#practice-modal-subtitle {
     font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-muted);
 }
 
-.practice-scope-notice div + div {
-    margin-top: 6px;
+#practice-modal-subtitle:empty {
+    display: none;
 }
 
 /* ===== Drill step ===== */
@@ -189,7 +158,23 @@
     margin-bottom: 2px;
 }
 
-/* ===== Attempt polish + saved-translation accordion ===== */
+/* Level toggle inside the reveal area (renderPhraseAnswerHtml) — only one
+   level's translation shows at a time; same opacity-based active/inactive
+   pattern as #transcript-review-level-toggle (transcripts.css). */
+#practice-answer-level-toggle {
+    display: flex;
+    gap: 6px;
+}
+
+#practice-answer-level-toggle .level-badge {
+    opacity: 0.45;
+}
+
+#practice-answer-level-toggle .level-badge.active {
+    opacity: 1;
+}
+
+/* ===== Attempt polish + card translation ===== */
 
 .practice-polish-area {
     padding: 12px 14px;
@@ -226,16 +211,15 @@
     padding: 0 2px;
 }
 
-.practice-accordion-toggle {
-    display: block;
-    width: 100%;
-    text-align: start;
-    background: none;
-    border: none;
-    outline: none;
-    padding: 10px 14px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--accent-link);
-    cursor: pointer;
+/* Header row for the always-visible card translation — label on the start
+   side, the Level 1/2 toggle on the end side, no expand/collapse anymore. */
+.practice-answer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 0;
+}
+
+.practice-answer-header .practice-polish-label {
+    margin-bottom: 0;
 }

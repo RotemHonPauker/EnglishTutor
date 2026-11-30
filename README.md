@@ -114,11 +114,11 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - Each archived item shows how long it's been there ("Today" / "Yesterday" / "N days ago") and a **Restore** button — restoring one un-archives it and stars it automatically, so it isn't swept right back in.
   - Anything left in the Archive for a week is deleted for good, checked the same way (next app open) — or clear it all at once with **"Empty archive"**.
 - **🎯 Practice** — a short, self-graded practice session, the actual daily-review habit loop:
-  - Tap it to pick a scope: a random sample from the whole space, specific time slots, or **✅ Select phrases** to hand-pick exact cards.
-  - Practice sessions are kept short — around 5 minutes, up to 7 cards each — and that the automatic scopes (Random / time slots) prioritize whatever you haven't practiced in a while.
-  - Each unit shows the phrase's source-language sentence, lets you try saying/typing your own attempt (never saved anywhere, not even temporarily), then shows an AI-polished version of what you actually said — the closest correct wording to your own attempt with anything the AI changed or added highlighted so you can see exactly what shifted. The real saved translation sits tucked behind a "Show saved translation" toggle underneath.
+  - Tap it and a session starts right away — a random sample from the whole space, no picker in the way. A small **🕐** button next to it opens a secondary scope instead: pick one or more time slots to practice just the phrases captured during them.
+  - Sessions are kept short — up to 7 cards, around 5 minutes — prioritizing whatever you haven't practiced in a while.
+  - Each unit shows the phrase's source-language sentence and lets you try saying/typing your own attempt (never saved anywhere, not even temporarily). Tapping **Check my answer** reveals, if you made an attempt, an AI-polished version of what you actually said — the closest correct wording to your own attempt, with anything the AI changed or added highlighted — plus the card's own saved translation underneath.
   - A phrase recorded as several sentences back-to-back is drilled one sentence at a time; on the very last sentence (or a dictionary word's own single unit) you choose **Continue** (keep it — just marks it as recently practiced, so future sessions prioritize other things) or **Delete** (it's solid enough that there's no reason to keep seeing it).
-  - In a dictionary space, practice skips the scope picker and just starts a session over the whole space.
+  - In a dictionary space, practice skips straight to a session over the whole space.
 
 ### 🎙️ Transcripts tab
 

@@ -4,14 +4,6 @@ const tableBody = document.getElementById('table-body');
 
 let allPhrases = [];
 
-// ===== Multi-select (picking phrases to practice manually) =====
-// Reached through the Practice tab's "🎯 Practice" scope picker
-// (practiceSession.js's selectPhrasesFromScopePicker). Feeds
-// startManualPracticeFromSelection — there's no bulk "Move to..." anymore.
-
-let selectMode = false;
-let selectedPhraseIds = new Set();
-
 // Slot filtering (picking one of this space's slots, or "Unlabeled") lives
 // in slots.js as part of the Practice-tab slots scroll; phraseMatchesSlotFilter
 // is defined there, renderTable below just calls it.
@@ -59,30 +51,24 @@ function renderTable() {
         const displayedVariant = level === 2 ? p.variant_2 : p.variant_1;
         const levelBadgeLabel = isBridge ? (level === 2 ? bridgeCode : targetCode) : `Level ${level}`;
         const levelBadgeTitle = isBridge ? 'Tap to switch language' : 'Tap to switch level';
-        const isSelected = selectedPhraseIds.has(p.id);
-        // Past the 7-unit cap, every unselected card's checkbox disables —
-        // a hard stop while selecting, not a trim once practice starts.
-        const selectionBlocked = selectMode && !isSelected && (selectedUnitTotal() + unitsForPhraseId(p.id) > selectionCap());
-        const cardClasses = ['phrase-card', slotColor ? 'has-color' : '', isSelected ? 'selected' : '', selectionBlocked ? 'selection-blocked' : ''].filter(Boolean).join(' ');
+        const cardClasses = ['phrase-card', slotColor ? 'has-color' : ''].filter(Boolean).join(' ');
         return `
-        <div class="${cardClasses}" style="${cardStyle}" ${selectMode && !selectionBlocked ? `onclick="toggleCardSelection('${p.id}')"` : ''}>
+        <div class="${cardClasses}" style="${cardStyle}">
             <div class="phrase-card-header">
-                ${selectMode
-                    ? `<input type="checkbox" class="phrase-select-checkbox" ${isSelected ? 'checked' : ''} ${selectionBlocked ? 'disabled' : ''} onclick="event.stopPropagation(); toggleCardSelection('${p.id}')">`
-                    : `<div class="phrase-card-icons">
+                <div class="phrase-card-icons">
                     <button class="phrase-star-btn${p.starred ? ' starred' : ''}" title="${p.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="togglePhraseStarred('${p.id}')">${p.starred ? '⭐' : '☆'}</button>
                     <button title="Delete phrase" onclick="deletePhraseRow('${p.id}')">🗑️</button>
                     <button title="Edit phrase" onclick="editPhraseRow('${p.id}')">✏️</button>
                     <button title="Move to another space" onclick="openMovePhraseModalForPhrase('${p.id}')">⇄</button>
-                </div>`}
+                </div>
                 <div class="phrase-card-badges">
-                    <button class="level-badge level-${level}" style="${badgeStyle}" title="${levelBadgeTitle}" onclick="toggleLevel('${p.id}')" ${selectMode ? 'disabled' : ''}>${levelBadgeLabel}</button>
-                    <button class="slot-badge" style="${badgeStyle}" onclick="openSlotPicker('${p.id}')" ${selectMode ? 'disabled' : ''}>${badgeLabel}</button>
+                    <button class="level-badge level-${level}" style="${badgeStyle}" title="${levelBadgeTitle}" onclick="toggleLevel('${p.id}')">${levelBadgeLabel}</button>
+                    <button class="slot-badge" style="${badgeStyle}" onclick="openSlotPicker('${p.id}')">${badgeLabel}</button>
                 </div>
             </div>
             <div class="phrase-card-main">
                 <div class="phrase-source" dir="auto">${escapeHtml(p.source_text || '')}</div>
-                <div class="phrase-variant"><button class="tts-btn" title="Play" onclick="playPhraseAudio('${p.id}', ${level}, this)" ${selectMode ? 'disabled' : ''}>🔊</button> ${escapeHtml(displayedVariant || '')}</div>
+                <div class="phrase-variant"><button class="tts-btn" title="Play" onclick="playPhraseAudio('${p.id}', ${level}, this)">🔊</button> ${escapeHtml(displayedVariant || '')}</div>
             </div>
         </div>
     `;
@@ -278,69 +264,6 @@ async function confirmSlotPick() {
     await updatePhraseSlotAssignment(phraseId, slotId);
 }
 
-// ===== Select mode =====
-
-function toggleSelectMode() {
-    selectMode = !selectMode;
-    if (!selectMode) selectedPhraseIds.clear();
-    updateSelectModeUI();
-    renderTable();
-}
-
-function exitSelectMode() {
-    selectMode = false;
-    selectedPhraseIds.clear();
-    updateSelectModeUI();
-    renderTable();
-}
-
-function resetSelectMode() {
-    exitSelectMode();
-}
-
-// Mirrors practiceSession.js's countUnitsForPhrase (a multi-sentence phrase
-// is several units); falls back to 1 if that file hasn't loaded.
-function unitsForPhraseId(id) {
-    const p = allPhrases.find(ph => ph.id === id);
-    if (!p) return 1;
-    return typeof countUnitsForPhrase === 'function' ? countUnitsForPhrase(p) : 1;
-}
-
-function selectedUnitTotal() {
-    let total = 0;
-    selectedPhraseIds.forEach(id => { total += unitsForPhraseId(id); });
-    return total;
-}
-
-// Same cap practiceSession.js targets (PRACTICE_SESSION_TARGET_UNITS = 7),
-// read from there so the two numbers can't drift apart.
-function selectionCap() {
-    return typeof PRACTICE_SESSION_TARGET_UNITS === 'number' ? PRACTICE_SESSION_TARGET_UNITS : 7;
-}
-
-function toggleCardSelection(id) {
-    if (selectedPhraseIds.has(id)) {
-        selectedPhraseIds.delete(id);
-    } else {
-        if (selectedUnitTotal() + unitsForPhraseId(id) > selectionCap()) return;
-        selectedPhraseIds.add(id);
-    }
-    updateSelectModeUI();
-    renderTable();
-}
-
-function updateSelectModeUI() {
-    const toolbar = document.getElementById('table-toolbar');
-    if (toolbar) toolbar.style.display = selectMode ? 'none' : 'flex';
-    const bar = document.getElementById('selection-action-bar');
-    const count = selectedPhraseIds.size;
-    if (bar) bar.style.display = selectMode ? 'flex' : 'none';
-    const countEl = document.getElementById('selection-count');
-    if (countEl) countEl.textContent = `${count} selected`;
-    const startBtn = document.getElementById('start-practice-from-selection-btn');
-    if (startBtn) startBtn.disabled = count === 0;
-}
-
 // ===== Move a phrase to another space (one card at a time, via "⇄") =====
 
 let moveModalPhraseIds = [];
@@ -379,15 +302,8 @@ async function confirmBulkMove(targetSpaceId) {
     closeMovePhraseModal();
     try {
         await bulkMovePhrases({ ids, targetSpaceId });
-        exitSelectMode();
         await loadTable();
     } catch (err) {
         alert('Failed to move phrases — try again.');
     }
-}
-
-// Unlike the other practice scopes (random from the space / a time slot),
-// a manual selection is practiced in full, with no 7-unit cap.
-function startPracticeFromSelection() {
-    if (typeof startManualPracticeFromSelection === 'function') startManualPracticeFromSelection();
 }

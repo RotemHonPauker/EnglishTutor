@@ -98,14 +98,10 @@
                 <div class="mode-toggle">
                     <button type="button" class="mode-toggle-btn active" onclick="startPracticeFlow()">🎯 Practice</button>
                 </div>
+                <button type="button" class="archive-open-btn" title="Choose time slots" onclick="startPracticeFromTimeSlots()">🕐</button>
                 <button type="button" class="archive-open-btn" title="Archive" onclick="openArchiveModal()">📦</button>
             </div>
             <div id="archive-sweep-note">📦 Cards archive after a month unless starred.</div>
-            <div id="selection-action-bar" style="display:none">
-                <span id="selection-count"></span>
-                <button onclick="toggleSelectMode()">Cancel</button>
-                <button class="primary" id="start-practice-from-selection-btn" onclick="startPracticeFromSelection()">🎯 Start practice</button>
-            </div>
             <div id="table-wrapper">
                 <div id="table-body" class="phrase-cards"></div>
             </div>
@@ -475,6 +471,7 @@
             <span id="practice-modal-title">Practice</span>
             <button onclick="closePracticeSession()">✕</button>
         </div>
+        <div id="practice-modal-subtitle"></div>
         <div id="practice-modal-body"></div>
     </div>
 </div>

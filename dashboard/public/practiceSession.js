@@ -20,7 +20,17 @@ let practiceStepIndex = 0;
 let practiceSessionItemCount = 0;
 let practiceSessionItemLabel = 'phrase'; // 'phrase' | 'word'
 let practiceRevealed = false;
+// Which level's translation the reveal area is currently showing — a phrase
+// space has two (Level 1/2, or a language code each in a bridge space); only
+// one is shown at a time, same toggle mechanic as the transcript review
+// screen's Level 1/2 switch. Reset per step, defaults to the first level.
+let practiceRevealedLevel = 1;
 let practiceScopeSlotIds = new Set();
+
+// Shown under the modal title throughout a phrase-space session, so the
+// one-tap entry (startPracticeFlow) still says in words what it's doing —
+// set right before beginPracticeSession in each scope's start function.
+let practiceSessionScopeNote = '';
 
 // ===== Recording an attempt instead of typing it =====
 // A separate, much simpler recorder than globalRecord.js's — no cap, no
@@ -145,35 +155,27 @@ function closePracticeSession() {
 // ===== Entry points =====
 
 function startPracticeFlow() {
+    openPracticeModal();
     if (typeof isDictionarySpace === 'function' && isDictionarySpace()) {
-        openPracticeModal();
         startDictionaryPractice();
         return;
     }
-    renderPracticeScopePicker();
-    openPracticeModal();
+    startRandomRoutinePractice();
 }
 
-// capped: true here is a defensive no-op, not a trim — phrasesTable.js's
-// toggleCardSelection already enforces the 7-unit cap live while selecting.
-function startManualPracticeFromSelection() {
-    const ids = [...selectedPhraseIds];
-    if (!ids.length) return;
-    const chosen = allPhrases.filter(p => ids.includes(p.id));
-    exitSelectMode();
+// Secondary, opt-in entry point (the small 🕐 button next to 🎯 Practice) —
+// the main tap starts a random session immediately, so scoping to
+// specific slots is one extra tap away rather than a screen everyone goes
+// through.
+function startPracticeFromTimeSlots() {
     openPracticeModal();
-    beginPracticeSession({
-        candidates: chosen,
-        capped: true,
-        countUnitsFn: countUnitsForPhrase,
-        buildUnitsFn: buildPhraseUnits,
-        itemLabel: 'phrase'
-    });
+    renderPracticeSlotScopePicker();
 }
 
 // ===== Dictionary practice (no scope picker — just the whole space) =====
 
 function startDictionaryPractice() {
+    practiceSessionScopeNote = '';
     beginPracticeSession({
         candidates: allDictionaryEntries,
         capped: true,
@@ -201,35 +203,21 @@ function countUnitsForDictionaryEntry() {
 }
 
 // ===== Scope picker (phrase spaces only) =====
-
-function renderPracticeScopePicker() {
-    const title = document.getElementById('practice-modal-title');
-    if (title) title.textContent = 'Start practice';
-    const body = document.getElementById('practice-modal-body');
-    if (!body) return;
-
-    if (!allPhrases.length) {
-        body.innerHTML = `
-            <div class="tag-name">No phrases in this space yet.</div>
-            <div class="form-buttons"><button onclick="closePracticeSession()">Close</button></div>
-        `;
-        return;
-    }
-
-    body.innerHTML = `
-        <div class="practice-scope-notice">
-            <div>Sessions are kept short — around 5 minutes, up to 7 cards each.</div>
-            <div>Phrases are picked automatically — prioritizing the ones you haven't practiced in a while.</div>
-        </div>
-        <div class="practice-scope-options">
-            <button type="button" class="practice-scope-btn active" onclick="startRandomRoutinePractice()">🔀 Random from this space</button>
-            <button type="button" class="practice-scope-btn" onclick="renderPracticeSlotScopePicker()">🕐 Choose time slots</button>
-            <button type="button" class="practice-scope-btn" onclick="selectPhrasesFromScopePicker()">✅ Select phrases</button>
-        </div>
-    `;
-}
+// Only the time-slot scope lives here now — random is the default one-tap
+// entry (startPracticeFlow) and doesn't need a picker screen at all.
 
 function startRandomRoutinePractice() {
+    if (!allPhrases.length) {
+        const body = document.getElementById('practice-modal-body');
+        if (body) {
+            body.innerHTML = `
+                <div class="tag-name">No phrases in this space yet.</div>
+                <div class="form-buttons"><button onclick="closePracticeSession()">Close</button></div>
+            `;
+        }
+        return;
+    }
+    practiceSessionScopeNote = "Random cards from this space, up to 7 — prioritizing what you haven't practiced in a while.";
     beginPracticeSession({
         candidates: allPhrases,
         capped: true,
@@ -239,15 +227,12 @@ function startRandomRoutinePractice() {
     });
 }
 
-function selectPhrasesFromScopePicker() {
-    closePracticeSession();
-    if (typeof toggleSelectMode === 'function') toggleSelectMode();
-}
-
 function renderPracticeSlotScopePicker() {
     practiceScopeSlotIds = new Set();
     const title = document.getElementById('practice-modal-title');
-    if (title) title.textContent = 'Choose time slots';
+    if (title) title.textContent = 'Choose time slots to practice';
+    const subtitle = document.getElementById('practice-modal-subtitle');
+    if (subtitle) subtitle.textContent = '';
     const slotList = (typeof slots !== 'undefined' ? slots : []);
 
     if (!slotList.length) {
@@ -255,7 +240,7 @@ function renderPracticeSlotScopePicker() {
         if (body) {
             body.innerHTML = `
                 <div class="tag-name">This space has no time slots yet.</div>
-                <div class="form-buttons"><button onclick="renderPracticeScopePicker()">Back</button></div>
+                <div class="form-buttons"><button onclick="closePracticeSession()">Close</button></div>
             `;
         }
         return;
@@ -275,7 +260,7 @@ function renderPracticeSlotScopeChips() {
     body.innerHTML = `
         <div class="tag-picker-chip-list">${chips}</div>
         <div class="form-buttons">
-            <button onclick="renderPracticeScopePicker()">Back</button>
+            <button onclick="closePracticeSession()">Cancel</button>
             <button class="primary" ${practiceScopeSlotIds.size ? '' : 'disabled'} onclick="startSlotsScopePractice()">Start</button>
         </div>
     `;
@@ -289,6 +274,7 @@ function togglePracticeScopeSlot(id) {
 
 function startSlotsScopePractice() {
     const candidates = allPhrases.filter(p => p.slot_id && practiceScopeSlotIds.has(p.slot_id));
+    practiceSessionScopeNote = "Up to 7 cards — prioritizing what you haven't practiced in a while.";
     beginPracticeSession({
         candidates,
         capped: true,
@@ -442,9 +428,12 @@ function beginPracticeSession({ candidates, capped, countUnitsFn, buildUnitsFn, 
 function renderPracticeStep() {
     cancelPracticeAttemptRecording();
     practiceRevealed = false;
+    practiceRevealedLevel = 1;
     const unit = practiceQueue[practiceStepIndex];
     const title = document.getElementById('practice-modal-title');
     if (title) title.textContent = `Practice — ${practiceStepIndex + 1} of ${practiceQueue.length}`;
+    const subtitle = document.getElementById('practice-modal-subtitle');
+    if (subtitle) subtitle.textContent = practiceSessionScopeNote;
     const body = document.getElementById('practice-modal-body');
     if (!body) return;
     body.innerHTML = `
@@ -457,19 +446,41 @@ function renderPracticeStep() {
         </div>
         <div class="practice-reveal-area" id="practice-reveal-area" style="display:none"></div>
         <div class="form-buttons" id="practice-step-actions">
-            <button type="button" class="primary" onclick="revealPracticeAnswer()">Show the real answer</button>
+            <button type="button" class="primary" onclick="revealPracticeAnswer()">Check my answer</button>
         </div>
     `;
     const input = document.getElementById('practice-attempt-input');
     if (input) input.focus();
 }
 
+// Shows one level's translation at a time — tapping the toggle swaps it in
+// place (setPracticeRevealedLevel), same mechanic as the transcript review
+// screen's Level 1/2 switch.
 function renderPhraseAnswerHtml(unit) {
     const [label1, label2] = getVariantLabels();
+    const text = practiceRevealedLevel === 2 ? unit.target2 : unit.target1;
     return `
-        <div class="practice-answer"><span class="practice-answer-label">${escapeHtml(label1)}</span>${escapeHtml(unit.target1)}</div>
-        <div class="practice-answer"><span class="practice-answer-label">${escapeHtml(label2)}</span>${escapeHtml(unit.target2)}</div>
+        <div class="practice-answer-header">
+            <span class="practice-polish-label">Card translation</span>
+            <div id="practice-answer-level-toggle">
+                <button type="button" class="level-badge level-1 ${practiceRevealedLevel === 1 ? 'active' : ''}" id="practice-answer-level-1-btn" onclick="setPracticeRevealedLevel(1)">${escapeHtml(label1)}</button>
+                <button type="button" class="level-badge level-2 ${practiceRevealedLevel === 2 ? 'active' : ''}" id="practice-answer-level-2-btn" onclick="setPracticeRevealedLevel(2)">${escapeHtml(label2)}</button>
+            </div>
+        </div>
+        <div class="practice-answer" id="practice-answer-text">${escapeHtml(text)}</div>
     `;
+}
+
+function setPracticeRevealedLevel(level) {
+    practiceRevealedLevel = level === 2 ? 2 : 1;
+    const unit = practiceQueue[practiceStepIndex];
+    if (!unit || unit.type === 'dictionary') return;
+    const textEl = document.getElementById('practice-answer-text');
+    if (textEl) textEl.textContent = practiceRevealedLevel === 2 ? unit.target2 : unit.target1;
+    const l1 = document.getElementById('practice-answer-level-1-btn');
+    const l2 = document.getElementById('practice-answer-level-2-btn');
+    if (l1) l1.classList.toggle('active', practiceRevealedLevel === 1);
+    if (l2) l2.classList.toggle('active', practiceRevealedLevel === 2);
 }
 
 function renderDictionaryAnswerHtml(unit) {
@@ -479,15 +490,6 @@ function renderDictionaryAnswerHtml(unit) {
         ${e.target_synonyms ? `<div class="practice-answer"><span class="practice-answer-label">Synonyms</span>${escapeHtml(e.target_synonyms)}</div>` : ''}
         ${e.example_sentence ? `<div class="practice-answer"><span class="practice-answer-label">Example</span>${escapeHtml(e.example_sentence)}</div>` : ''}
     `;
-}
-
-function togglePracticeSavedAccordion() {
-    const content = document.getElementById('practice-saved-content');
-    const toggle = document.getElementById('practice-accordion-toggle');
-    if (!content || !toggle) return;
-    const isOpen = content.style.display !== 'none';
-    content.style.display = isOpen ? 'none' : 'block';
-    toggle.textContent = isOpen ? '▸ Show saved translation' : '▾ Hide saved translation';
 }
 
 // Asks Gemini for the closest correct version of what was actually said,
@@ -554,10 +556,7 @@ function revealPracticeAnswer() {
         revealArea.style.display = 'block';
         revealArea.innerHTML = `
             ${hasAttempt ? `<div class="practice-polish-area" id="practice-polish-area"><div class="practice-polish-loading">Polishing what you said…</div></div>` : ''}
-            <div class="practice-saved-accordion">
-                <button type="button" class="practice-accordion-toggle" id="practice-accordion-toggle" onclick="togglePracticeSavedAccordion()">${hasAttempt ? '▸ Show saved translation' : '▾ Hide saved translation'}</button>
-                <div class="practice-saved-content" id="practice-saved-content" style="display:${hasAttempt ? 'none' : 'block'}">${savedAnswerHtml}</div>
-            </div>
+            <div class="practice-saved-content">${savedAnswerHtml}</div>
         `;
     }
 
@@ -644,4 +643,5 @@ function finishPracticeSession() {
     closePracticeSession();
     renderTable();
     if (typeof renderPracticeSlotsScroll === 'function') renderPracticeSlotsScroll();
+    if (typeof renderWeeklyProgressRow === 'function') renderWeeklyProgressRow();
 }
