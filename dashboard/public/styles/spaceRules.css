@@ -190,26 +190,3 @@
     line-height: 1.5;
     color: var(--text-muted);
 }
-
-/* ===== Schedule section (Setup tab) — slots.js/slots.css own its
-   contents; this just adds the card wrapper. ===== */
-
-#schedule-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-#schedule-section .mode-toggle {
-    padding: 0;
-}
-
-#schedule-section .mode-toggle .schedule-weekend-btn {
-    flex: 0 0 auto;
-    padding: 10px 12px;
-    font-size: 0.75rem;
-}

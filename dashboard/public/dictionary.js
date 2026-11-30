@@ -21,9 +21,10 @@ function getPracticeItems() {
 function applyDictionaryModeUI() {
     const dict = isDictionarySpace();
 
-    const transcriptsBtn = document.querySelector('.tab-btn[data-view="transcripts"]');
+    // A dictionary space has no slots of its own either (same reasoning as Setup below).
+    const scheduleBtn = document.querySelector('.tab-btn[data-view="schedule"]');
     const setupBtn = document.querySelector('.tab-btn[data-view="tags"]');
-    [transcriptsBtn, setupBtn].forEach(btn => {
+    [scheduleBtn, setupBtn].forEach(btn => {
         if (btn) btn.disabled = dict;
     });
 

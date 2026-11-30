@@ -19,6 +19,21 @@ let globalRecordAutoStopTimeout = null;
 let globalRecordSpaceId = null;
 let globalRecordDurationMinutes = null;
 
+// True while a transcript is waiting to be reviewed — recording stays
+// blocked everywhere until it's handled. Kept in sync by refreshRecordingBlockedState.
+let recordingBlocked = false;
+
+const RECORD_MIC_ICON_SVG = `
+    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+`;
+
+// Document-with-lines glyph shown on this button (and the Add tab's record
+// icon, captureTab.js) while a transcript is waiting to be reviewed.
+const RECORD_BLOCKED_ICON_SVG = `
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm8 7V3.5L18.5 8H15a1 1 0 0 1-1-1zM8 12h8v1.3H8V12zm0 3h8v1.3H8V15zm0 3h5v1.3H8V18z"/>
+`;
+
 function initGlobalRecordButton() {
     const btn = document.getElementById('global-record-btn');
     if (!btn) return;
@@ -34,12 +49,19 @@ function initGlobalRecordButton() {
 
 async function toggleGlobalRecording() {
     if (globalRecordState === 'idle') {
-        // A transcript still waiting to be reviewed blocks a new recording
-        // outright — straight to the Transcripts tab, which shows its
-        // review screen immediately (transcriptsTab.js's renderTranscriptsTab).
+        // A transcript still waiting to be reviewed blocks a new recording — go straight to review instead.
+        if (recordingBlocked) {
+            showView('transcripts');
+            await loadTranscriptsTabList();
+            return;
+        }
+
+        // Double-check against live data — recordingBlocked may be stale.
         const pending = await getPendingTranscripts();
         if (pending.length) {
-            showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+            recordingBlocked = true;
+            applyGlobalRecordButtonUI();
+            showView('transcripts');
             await loadTranscriptsTabList();
             return;
         }
@@ -182,11 +204,20 @@ function applyGlobalRecordButtonUI() {
     const label = document.getElementById('global-record-label');
     if (!btn) return;
 
+    const showBlocked = recordingBlocked && globalRecordState === 'idle';
+
     btn.classList.toggle('recording', globalRecordState === 'recording');
     btn.classList.toggle('processing', globalRecordState === 'picking' || globalRecordState === 'processing');
+    btn.classList.toggle('blocked', showBlocked);
     btn.disabled = globalRecordState === 'picking' || globalRecordState === 'processing';
 
-    const labelText = globalRecordState === 'recording' ? '0:00' : globalRecordState === 'processing' ? 'Saving…' : globalRecordState === 'picking' ? 'Choose...' : 'Record';
+    const svg = btn.querySelector('svg');
+    if (svg) svg.innerHTML = showBlocked ? RECORD_BLOCKED_ICON_SVG : RECORD_MIC_ICON_SVG;
+
+    const labelText = globalRecordState === 'recording' ? '0:00'
+        : globalRecordState === 'processing' ? 'Saving…'
+        : globalRecordState === 'picking' ? 'Choose...'
+        : (showBlocked ? 'Review' : 'Record');
     if (label) label.textContent = labelText;
 
     const overlay = document.getElementById('global-recording-overlay');
@@ -199,6 +230,15 @@ function applyGlobalRecordButtonUI() {
     if (overlayLabel) overlayLabel.textContent = labelText;
     if (overlayHint) overlayHint.style.visibility = globalRecordState === 'recording' ? 'visible' : 'hidden';
     if (globalRecordState !== 'recording') cancelHoldToStop();
+}
+
+// Single source of truth for the blocked/ready look (this button and the
+// Add tab's own record icon, captureTab.js).
+async function refreshRecordingBlockedState() {
+    const pending = typeof getPendingTranscripts === 'function' ? await getPendingTranscripts() : [];
+    recordingBlocked = pending.length > 0;
+    applyGlobalRecordButtonUI();
+    if (typeof applyCaptureRecordIconBlockedState === 'function') applyCaptureRecordIconBlockedState(recordingBlocked);
 }
 
 // ===== Hold-to-stop (overlay button) =====

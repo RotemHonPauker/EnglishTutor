@@ -1,6 +1,39 @@
-/* slots.css — the Schedule section (inside the Setup tab — see
-   #schedule-section in index.html/spaceRules.css) and the slot add/edit
-   modal. */
+/* slots.css — the Schedule tab (slots.js: time-slot list, add/edit modal).
+   Used to be a section inside Setup; now its own top-level view
+   (#view-schedule in index.html). */
+
+#schedule-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+#schedule-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#schedule-section .mode-toggle {
+    padding: 0;
+}
+
+#schedule-section .mode-toggle .schedule-weekend-btn {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    /* No font-size override — matches the Add slot button next to it. */
+    /* Gray like the Archive button, not the active/blue mode-toggle look. */
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+#schedule-section .mode-toggle .schedule-weekend-btn:hover {
+    background: var(--surface-3, #444);
+}
 
 .slots-permission-warning {
     background: rgba(248, 113, 113, 0.12);

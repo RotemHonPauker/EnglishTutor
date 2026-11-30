@@ -1,5 +1,6 @@
-// slots.js — Schedule section (Setup tab): time-of-day slots for the
-// active Space. Needs localDb.js, spacesState.js and weekendSettings.js
+// slots.js — Schedule tab: time-of-day slots for the active Space. Used to
+// live inside Setup → Schedule; now its own top-level tab (view-schedule).
+// Needs localDb.js, spacesState.js and weekendSettings.js
 // (slotMatchesDayMode) loaded first.
 
 let slots = []; // active space's own slots only
@@ -91,7 +92,7 @@ async function findActiveSlotNow() {
     ) || null;
 }
 
-// ===== Loading the Schedule section =====
+// ===== Loading the Schedule tab =====
 
 async function loadSlotsScreen() {
     const list = document.getElementById('slots-list');
@@ -219,6 +220,13 @@ function phraseMatchesSlotFilter(phrase) {
 
 function resetSlotScroll() {
     selectedSlotBucketId = null;
+}
+
+// Schedule is now its own tab (used to be Setup → Schedule) — refresh the
+// list every time it's entered, same as any other tab's own data.
+function enterScheduleTab(btnEl) {
+    showView('schedule', btnEl);
+    loadSlotsScreen();
 }
 
 function enterPracticeTab(btnEl) {

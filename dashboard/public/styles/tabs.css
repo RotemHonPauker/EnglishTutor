@@ -129,6 +129,16 @@
     opacity: 0.6;
 }
 
+/* A transcript is waiting to be reviewed (globalRecord.js's recordingBlocked) —
+   blue instead of red, paired with the icon swap to a document/lines glyph. */
+.global-record-btn.blocked {
+    background: #2563eb;
+}
+
+.global-record-btn.blocked:hover {
+    background: #1d4ed8;
+}
+
 .global-record-label {
     font-size: 0.6875rem;
     color: var(--text-faint);

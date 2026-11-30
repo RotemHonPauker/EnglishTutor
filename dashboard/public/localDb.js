@@ -358,6 +358,7 @@ const createTranscript = async ({ spaceId, content, slotId }) => {
         content,
         slot_id: slotId || null,
         translation: null, // filled in once by saveTranscriptTranslation below
+        reviewed_chunk_count: 0, // progress through the review screen's chunks (transcriptsTab.js)
         created_at: new Date().toISOString()
     };
     return idbPut('transcripts', row);
@@ -369,6 +370,13 @@ const saveTranscriptTranslation = async (id, translation) => {
     const existing = await idbGet('transcripts', id);
     if (!existing) return null;
     return idbPut('transcripts', { ...existing, translation });
+};
+
+// Lets the review screen (transcriptsTab.js) resume instead of replaying handled chunks.
+const updateTranscriptReviewProgress = async (id, chunkIndex) => {
+    const existing = await idbGet('transcripts', id);
+    if (!existing) return null;
+    return idbPut('transcripts', { ...existing, reviewed_chunk_count: chunkIndex });
 };
 
 // Existing at all means pending — deleted the moment it's dealt with

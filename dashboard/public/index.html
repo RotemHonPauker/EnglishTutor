@@ -115,17 +115,6 @@
                 <button type="button" class="mode-toggle-btn active" data-theme-choice="dark" onclick="setTheme('dark')">🌙 Dark</button>
                 <button type="button" class="mode-toggle-btn" data-theme-choice="light" onclick="setTheme('light')">☀️ Light</button>
             </div>
-            <div id="schedule-section">
-                <div id="space-rules-header">Schedule</div>
-                <div class="mode-toggle">
-                    <button type="button" class="mode-toggle-btn active" onclick="openSlotModal(null)">Add slot</button>
-                    <button type="button" class="mode-toggle-btn active schedule-weekend-btn" onclick="openWeekendDaysModal()">🗓️ Weekend</button>
-                </div>
-                <div id="slots-permission-warning" class="slots-permission-warning" style="display:none">
-                    🔕 Notifications are blocked in this browser — your time slots are set, but won't actually notify you until you allow notifications for this site in your browser settings.
-                </div>
-                <div id="slots-list"></div>
-            </div>
             <div id="backup-section">
                 <div id="space-rules-header">Backup</div>
                 <div id="backup-intro">All your data lives only on this device. Export it to keep a safety copy, or to move it to a new device.</div>
@@ -218,11 +207,32 @@
         </div>
     </div>
 
-    <!-- TRANSCRIPTS VIEW -->
+    <!-- SCHEDULE VIEW — used to live in Setup → Schedule (slots.js/slots.css). -->
+    <div id="view-schedule" class="view">
+        <div id="schedule-scroll">
+            <div id="schedule-section">
+                <div id="space-rules-header">Schedule</div>
+                <div class="mode-toggle">
+                    <button type="button" class="mode-toggle-btn active" onclick="openSlotModal(null)">Add slot</button>
+                    <button type="button" class="mode-toggle-btn schedule-weekend-btn" onclick="openWeekendDaysModal()">💼/🏖️</button>
+                </div>
+                <div id="slots-permission-warning" class="slots-permission-warning" style="display:none">
+                    🔕 Notifications are blocked in this browser — your time slots are set, but won't actually notify you until you allow notifications for this site in your browser settings.
+                </div>
+                <div id="slots-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSCRIPT REVIEW ("wizard") VIEW — no tab-bar button of its own;
+         reachable via the global record button or the Add tab's record icon
+         while a transcript is pending. -->
     <div id="view-transcripts" class="view">
         <div id="transcript-review-view">
+            <div id="transcript-review-blocked-note">🔒 Recording is blocked until this transcript is processed.</div>
             <div id="transcript-review-header">
                 <span id="transcript-review-progress"></span>
+                <span id="transcript-review-hint">Tap sentences to select</span>
                 <div id="transcript-review-level-toggle">
                     <button type="button" class="level-badge level-1" id="transcript-review-level-1-btn" onclick="setReviewLevel(1)">Level 1</button>
                     <button type="button" class="level-badge level-2" id="transcript-review-level-2-btn" onclick="setReviewLevel(2)">Level 2</button>
@@ -230,10 +240,15 @@
             </div>
             <div id="transcript-review-body"></div>
             <div id="transcript-review-footer">
-                <button type="button" id="transcript-review-discard-rest-btn" onclick="discardRestReviewChunks()">Discard the rest</button>
-                <button type="button" id="transcript-review-approve-rest-btn" onclick="approveRestReviewChunks()">Approve the rest</button>
-                <button type="button" id="transcript-review-discard-btn" onclick="discardReviewChunk()">Discard</button>
-                <button type="button" class="primary" id="transcript-review-save-btn" onclick="saveReviewChunkAsCard()">Save</button>
+                <div class="transcript-review-footer-row">
+                    <button type="button" id="transcript-review-discard-btn" onclick="discardReviewChunk()">Discard</button>
+                    <button type="button" class="primary" id="transcript-review-save-btn" onclick="saveReviewChunkAsCard()">Save</button>
+                </div>
+                <div class="transcript-review-footer-row">
+                    <button type="button" id="transcript-review-not-now-btn" onclick="dismissTranscriptReview()">Not now</button>
+                    <button type="button" id="transcript-review-discard-rest-btn" onclick="discardRestReviewChunks()">Discard all</button>
+                    <button type="button" id="transcript-review-approve-rest-btn" onclick="approveRestReviewChunks()">Save all</button>
+                </div>
             </div>
         </div>
     </div>
@@ -292,9 +307,9 @@
         </button>
         <span id="global-record-label" class="global-record-label">Record</span>
     </div>
-    <button class="tab-btn" data-view="transcripts" onclick="requestTabSwitch('transcripts', this)">
-        <span class="tab-icon">📋</span>
-        <span>Transcripts</span>
+    <button class="tab-btn" data-view="schedule" onclick="requestTabSwitch('schedule', this)">
+        <span class="tab-icon">📅</span>
+        <span>Schedule</span>
     </button>
     <button class="tab-btn" data-view="tags" onclick="requestTabSwitch('tags', this)">
         <span class="tab-icon">⚙️</span>

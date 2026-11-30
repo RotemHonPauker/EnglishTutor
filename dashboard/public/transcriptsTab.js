@@ -1,11 +1,10 @@
-// transcriptsTab.js — the Transcripts tab. A transcript only ever exists in
-// a "pending" state — it's deleted the moment it's dealt with (saved,
-// discarded, or Approve/Discard the rest). The review screen translates the
-// whole transcript in one call, splits it into ~4-sentence chunks, and lets
-// you tap-select which sentences become a card. The translation is cached
-// on the transcript row (localDb.js), so re-entering the screen is free.
-// Also exports convertTranscriptToCardsVerbatim, the legacy migration's
-// shortcut (app.js) for turning an old transcript into cards with no screen.
+// transcriptsTab.js — the transcript-review "wizard". A transcript only
+// exists in a "pending" state, deleted the moment it's dealt with. Splits
+// the cached translation (localDb.js) into ~4-sentence chunks to tap-select
+// into cards. No tab-bar button of its own — reached via app.js's onload,
+// the global record button (globalRecord.js), or the Add tab's record icon
+// (captureTab.js). Also exports convertTranscriptToCardsVerbatim, the
+// legacy migration's (app.js) shortcut.
 // Needs localDb.js, spacesState.js, slots.js (findActiveSlotNow),
 // translationEngine.js and practiceSession.js (buildPhraseSentencePairs)
 // loaded first.
@@ -19,11 +18,13 @@ let reviewSelected = new Set();
 let reviewLevel = 1;
 let reviewLoadToken = 0; // guards against a stale translation landing late
 
-// ===== Entering the tab =====
-
-function enterTranscriptsTab(btnEl) {
-    showView('transcripts', btnEl);
-    loadTranscriptsTabList();
+// Leaves the transcript pending and goes back to Practice — no save, no discard.
+function dismissTranscriptReview() {
+    if (typeof navigateToTab === 'function') {
+        navigateToTab('practice');
+    } else {
+        showView('practice');
+    }
 }
 
 async function loadTranscriptsTabList() {
@@ -66,8 +67,10 @@ async function finishRecordingIntoTranscript(spaceId, transcriptText, durationMi
         await setActiveSpace(spaceId);
     }
 
-    // Plain showView (not navigateToTab) skips the unsaved-rules guard.
-    showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+    // Blocks recording until this one's handled.
+    if (typeof refreshRecordingBlockedState === 'function') await refreshRecordingBlockedState();
+
+    showView('transcripts'); // no tab button — this view has none of its own
     await loadTranscriptsTabList();
 }
 
@@ -130,6 +133,10 @@ function renderReviewIdle() {
     document.getElementById('transcript-review-progress').textContent = '';
     document.getElementById('transcript-review-level-toggle').style.display = 'none';
     document.getElementById('transcript-review-footer').style.display = 'none';
+    const hint = document.getElementById('transcript-review-hint');
+    if (hint) hint.style.display = 'none';
+    const blockedNote = document.getElementById('transcript-review-blocked-note');
+    if (blockedNote) blockedNote.style.display = 'none';
 
     const body = document.getElementById('transcript-review-body');
     body.classList.remove('loading');
@@ -143,12 +150,17 @@ async function renderTranscriptReviewScreen(transcript) {
     const token = ++reviewLoadToken;
     reviewTranscript = transcript;
     reviewChunks = [];
-    reviewChunkIndex = 0;
+    // Resumes where a previous visit left off (persisted by advanceReviewChunk).
+    reviewChunkIndex = transcript.reviewed_chunk_count || 0;
     reviewSelected = new Set();
     reviewLevel = 1;
 
     document.getElementById('transcript-review-level-toggle').style.display = '';
     document.getElementById('transcript-review-footer').style.display = '';
+    const hint = document.getElementById('transcript-review-hint');
+    if (hint) hint.style.display = '';
+    const blockedNote = document.getElementById('transcript-review-blocked-note');
+    if (blockedNote) blockedNote.style.display = '';
 
     // Already translated earlier — skip the network call, re-derive pairs.
     if (transcript.translation) {
@@ -221,7 +233,7 @@ function renderReviewChunk() {
     discardRestBtn.disabled = false;
 
     const total = reviewChunks.length;
-    if (!total) {
+    if (!total || reviewChunkIndex >= total) {
         finishReview();
         return;
     }
@@ -309,6 +321,10 @@ function discardReviewChunk() {
 
 function advanceReviewChunk() {
     reviewChunkIndex++;
+    // Persists progress so resuming later doesn't replay handled chunks.
+    if (reviewTranscript && typeof updateTranscriptReviewProgress === 'function') {
+        updateTranscriptReviewProgress(reviewTranscript.id, reviewChunkIndex).catch(() => {});
+    }
     if (reviewChunkIndex >= reviewChunks.length) {
         finishReview();
     } else {
@@ -334,7 +350,7 @@ async function approveRestReviewChunks() {
         if (typeof loadTable === 'function') loadTable();
         await finishReview();
     } finally {
-        if (approveBtn) { approveBtn.disabled = false; approveBtn.textContent = 'Approve the rest'; }
+        if (approveBtn) { approveBtn.disabled = false; approveBtn.textContent = 'Save all'; }
     }
 }
 
@@ -350,5 +366,6 @@ async function finishReview() {
     } catch (err) {
         // Best-effort — worst case it resurfaces again next time.
     }
+    if (typeof refreshRecordingBlockedState === 'function') await refreshRecordingBlockedState();
     if (typeof loadTranscriptsTabList === 'function') await loadTranscriptsTabList();
 }

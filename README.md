@@ -13,8 +13,8 @@ Fraza is built for learners who already have a basic grasp of a language, helpin
   - [🌍 Spaces](#-spaces)
   - [🔴 Record](#-record)
   - [➕ Add tab](#-add-tab)
-  - [📋 Practice tab](#-practice-tab)
-  - [🎙️ Transcripts tab](#️-transcripts-tab)
+  - [🎯 Practice tab](#-practice-tab)
+  - [📅 Schedule tab](#-schedule-tab)
   - [🔩 Setup tab](#-setup-tab)
 - [🧱 Stack](#-stack)
 - [💾 Backup](#-backup)
@@ -60,19 +60,27 @@ The app always shows exactly one active space, named in the header at the top of
 - **Type**:
   - **Progression** — practice one language at two levels of fluency, simple and advanced. Good for steady, ongoing vocabulary building in a single target language.
   - **Bridge** — translate into your target language, plus a separate reference language. Useful when you're starting a new language and want extra help from another one you already know.
-  - **📖 Dictionary** — a standalone word-lookup list: look up individual words and save their definitions, synonyms, and an example sentence. Has no time slots, Transcripts tab, or Setup tab of its own — just word lookups and practice.
+  - **📖 Dictionary** — a standalone word-lookup list: look up individual words and save their definitions, synonyms, and an example sentence. Has no time slots or Setup tab of its own — just word lookups and practice.
 - **Source/target language** (plus a **bridge language** for Bridge spaces), each chosen from a fixed list so every language's name and code stay consistent everywhere.
 
 You can also **⇄ migrate** one space into another — this moves its phrases and transcripts into the target space.
 
 ### 🔴 Record
- 
+
 A single red button sits in the middle of the bottom tab bar; tap it, pick which space the recording belongs to, then record straight from the microphone (Android/Chrome) for up to 15 minutes — tap again to stop.
 
 On browsers without in-browser recording support (iOS Safari, mainly), this button is hidden, and the Add tab's own 🎙️ Record mode (below) — picking an existing recording file instead — is the way in.
- 
-Either way, as soon as a recording finishes processing, the app jumps straight to the **Transcripts** tab with that fresh transcript already open, ready to pick lines out of. Only one transcript can be pending review at a time — tapping the record button while one's still waiting takes you straight back to it instead of starting a new recording.
 
+Either way, as soon as a recording finishes processing, the app jumps straight to the **transcript review** screen with that fresh transcript already open, ready to pick lines out of. Only one transcript can be pending review at a time — while one's waiting, the record button turns blue with a document icon instead of the usual red mic, and tapping it (or the Add tab's own record icon) takes you straight back to the review screen instead of starting a new recording.
+
+- **Tap a sentence** to select it — a bold hint in the header row ("Tap sentences to select") calls this out.
+- **Save** turns the current chunk into one phrase card — just the sentences you tapped, or the whole chunk as shown if you haven't tapped anything.
+- **Discard** drops the current chunk with no card, and moves to the next one.
+- **Not now** leaves the transcript pending and takes you back to Practice — come back to it any time via the blocked record button.
+- **Save all** saves the current chunk and everything still left in the transcript, each as its own card, verbatim — no more picking.
+- **Discard all** drops the current chunk and everything still left, with no cards made from any of it. Anything already saved earlier in the same review stays saved.
+
+Either "...all" button ends the review right there — the transcript is gone, and whatever's pending (if anything new has come in) is what you see next.
 
 ### ➕ Add tab
 
@@ -88,8 +96,9 @@ A single text input, with three small icon buttons (**⌨️ 📖 🎙️**).
   - if what you typed doesn't match the selected icon (a single word while ⌨️ Type is active, or a full phrase while 📖 Dictionary is active), a quick prompt offers to send it the other way instead — catches the easy mistake of forgetting which mode is selected.
 - **🎙️ Record**:
   - Swaps the text input out for a single "Choose a recording" button, opening the file picker — the fallback for browsers that can't record straight from the microphone (see 🔴 Record above for the always-available in-browser option).
+  - Turns into the same blocked look as the global record button while a transcript is still waiting to be reviewed — tapping it goes straight to the review screen instead of picking a file.
 
-### 📋 Practice tab
+### 🎯 Practice tab
 
 Your full phrase list as cards — in a dictionary space, each card is a looked-up word instead of a phrase.
 
@@ -99,7 +108,7 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - A slot belonging to the **active** space is tappable: tap it to see just what you captured during that window, with its own phrase count shown right on the pill.
   - An extra **"Unlabeled"** pill (its own space's name shown underneath, same as a real slot) covers anything captured outside any window.
   - A slot belonging to a **different** space stays informational only — no count, nothing to tap.
-  - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Setup tab's Schedule section below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too (dimmed, same look as a disabled slot) so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A disabled (inactive) slot never shows up here, with or without that toggle on.
+  - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Schedule tab below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too (dimmed, same look as a disabled slot) so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A disabled (inactive) slot never shows up here, with or without that toggle on.
   - In a dictionary space (no slot concept at all), the whole strip is purely informational.
 - **Cards** have:
   - **Level / language code badge**: toggles which translation is shown — "Level 1"/"Level 2" in a progression space, or the actual language code (e.g. "EN"/"CS") in a bridge space, since there variant 2 is a different language, not a more advanced version of variant 1.
@@ -120,30 +129,20 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - A phrase recorded as several sentences back-to-back is drilled one sentence at a time; on the very last sentence (or a dictionary word's own single unit) you choose **Continue** (keep it — just marks it as recently practiced, so future sessions prioritize other things) or **Delete** (it's solid enough that there's no reason to keep seeing it).
   - In a dictionary space, practice skips straight to a session over the whole space.
 
-### 🎙️ Transcripts tab
+### 📅 Schedule tab
 
-A recording lands here as a transcript waiting to be reviewed, and stays until you've gone all the way through it.
+This space's own time slots — not shown at all for a dictionary space.
 
-The whole transcript is translated once up front, then broken into chunks of a few sentences at a time.
-
-- **Tap a sentence** to select it.
-- **Save** turns the current chunk into one phrase card — just the sentences you tapped, or the whole chunk as shown if you haven't tapped anything.
-- **Discard** drops the current chunk with no card, and moves to the next one.
-- **Approve the rest** saves the current chunk and everything still left in the transcript, each as its own card, verbatim — no more picking.
-- **Discard the rest** drops the current chunk and everything still left, with no cards made from any of it. Anything already saved earlier in the same review stays saved.
-
-Either of the "...the rest" buttons ends the review right there — the transcript is gone, and whatever's pending (if anything new has come in) is what you see next.
+- Each slot has a name, a "Notify at" time (when the reminder fires), an "Active until" time (how long its window stays open for labeling anything captured during it), a color shared across every space in the app (so no two slots anywhere clash), an **Active** toggle (push reminders on/off), and applies on **🏖️ Weekend**, **💼 Weekday**, or **🗓️ Both** days. All of this is set from inside the slot's own modal.
+- **💼/🏖️**, the button next to "Add slot", decides which real days of the week count as the weekend for every slot's Weekend/Weekday/Both choice, app-wide (not per space).
+- See [🔔 Reminders](#-reminders-and-what-leaves-this-device) below for how the actual push works, and for a phone setting worth double-checking if a reminder isn't showing up.
+- Not shown at all for a dictionary space.
 
 ### 🔩 Setup tab
 
 Not shown at all for a dictionary space.
 
 - **Appearance** — switch between **🌙 Dark** (default) and **☀️ Light** mode.
-- **Schedule** — this space's own time slots.
-  - Each slot has a name, a "Notify at" time (when the reminder fires), an "Active until" time (how long its window stays open for labeling anything captured during it), a color shared across every space in the app (so no two slots anywhere clash), an **Active** toggle (push reminders on/off), and applies on **🏖️ Weekend**, **💼 Weekday**, or **🗓️ Both** days. All of this is set from inside the slot's own modal
-  - **"🗓️ Weekend"**, the smaller button next to "Add slot", decides which real days of the week count as the weekend for every slot's Weekend/Weekday/Both choice, app-wide (not per space).
-  - See [🔔 Reminders](#-reminders-and-what-leaves-this-device) below for how the actual push works, and for a phone setting worth double-checking if a reminder isn't showing up.
-  - **"Add slot"** sits right here in this section.
 - **Backup** — export or import all your data. See [💾 Backup](#-backup) below.
 - **Invite a friend** — copies a ready-to-send message with the app's link to your clipboard, to paste into WhatsApp or wherever, so you don't have to type it out each time.
 - **Translation & Transcription Guidelines** — this is where you help sharpen the translations: each field you fill in becomes part of the AI prompt that shapes this space's transcription and translation. Four fields, each opening one at a time with its own Save/Cancel and a "Copy from..." option to pull that field's content from another space:
@@ -189,8 +188,8 @@ Reminders are the one feature that genuinely needs something outside this device
 
 There's no login or account tying this to you personally — the Worker just recognizes this browser by a random id it generates once and stores locally, same spirit as the device-scoped audio cache.
 
-**If a reminder doesn't show up:** the Setup tab's Schedule section shows a banner if your browser has push notifications blocked outright. But on some Android phones there's a second, OS-level setting worth checking too, since by default it hides the very setting that actually controls this:
- 
+**If a reminder doesn't show up:** the Schedule tab shows a banner if your browser has push notifications blocked outright. But on some Android phones there's a second, OS-level setting worth checking too, since by default it hides the very setting that actually controls this:
+
 1. In your phone's notification settings, find **Advanced settings** and turn on **Manage notification categories for each app** — without this, the per-category setting in step 7 won't even be visible.
 2. Open **App notifications**, and pick **Fraza**.
 3. Turn on **Allow notifications**.

@@ -1,5 +1,6 @@
-/* transcripts.css — the Transcripts tab (transcriptsTab.js). Styled to read
-   as the same card as #practice-modal (practice.css). */
+/* transcripts.css — the transcript-review "wizard" (transcriptsTab.js).
+   No tab-bar button of its own — styled to read as the same card as
+   #practice-modal (practice.css). */
 
 /* No display here — an ID-level display would out-specificity the
    .view/.view.active show-hide toggle and stay visible under every tab. */
@@ -22,6 +23,18 @@
     border-radius: 12px;
 }
 
+/* Hidden in the idle state (renderReviewIdle). */
+#transcript-review-blocked-note {
+    flex-shrink: 0;
+    display: none;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--accent-text);
+    background: rgba(37, 99, 235, 0.12);
+    border-bottom: 1px solid var(--divider-soft);
+    padding: 10px 14px;
+}
+
 #transcript-review-header {
     flex-shrink: 0;
     display: flex;
@@ -32,8 +45,19 @@
     border-bottom: 1px solid var(--divider-soft);
 }
 
-#transcript-review-progress {
+/* Hint that sentences below are tappable — centered between the chunk
+   counter and the Level toggle. */
+#transcript-review-hint {
     flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--accent-text);
+}
+
+#transcript-review-progress {
+    flex-shrink: 0;
     font-size: 0.8125rem;
     color: var(--text-muted);
 }
@@ -69,15 +93,23 @@
     text-align: center;
 }
 
+/* Gray card background on the source text, matching practice.css's
+   .practice-source — the two screens are meant to read as close siblings. */
 .review-text {
     font-size: 1.125rem;
     line-height: 1.6;
     color: var(--text);
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 10px;
 }
 
 .review-text.review-translation {
     font-size: 1.0625rem;
     color: var(--text-muted);
+    background: none;
+    padding: 0;
+    border-radius: 0;
 }
 
 .review-sentence-source,
@@ -93,17 +125,24 @@
     background: rgba(37, 99, 235, 0.25);
 }
 
+/* Two rows — Discard/Save on top, Not now/Discard all/Save all below. */
 #transcript-review-footer {
     flex-shrink: 0;
     display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-direction: column;
+    gap: 8px;
     padding: 12px 14px;
     /* Clears the zone the global record button pokes into (tabs.css's
        .global-record-btn negative margin), so it never covers Save. */
     padding-bottom: 28px;
     border-top: 1px solid var(--divider-soft);
+}
+
+.transcript-review-footer-row {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 #transcript-review-footer button:disabled {

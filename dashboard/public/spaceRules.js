@@ -211,8 +211,8 @@ function navigateToTab(view, btnEl) {
         enterCaptureTab(btnEl);
     } else if (view === 'practice') {
         enterPracticeTab(btnEl);
-    } else if (view === 'transcripts') {
-        enterTranscriptsTab(btnEl);
+    } else if (view === 'schedule') {
+        enterScheduleTab(btnEl);
     } else {
         showView(view, btnEl);
     }

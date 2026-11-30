@@ -9,15 +9,14 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
+// view may have no tab-bar button of its own (the transcript-review "wizard") —
+// then no tab is marked active, rather than throwing on a missing querySelector match.
 function showView(view, btnEl) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById(`view-${view}`).classList.add('active');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btnEl) {
-        btnEl.classList.add('active');
-    } else {
-        document.querySelector(`.tab-btn[data-view="${view}"]`).classList.add('active');
-    }
+    const targetBtn = btnEl || document.querySelector(`.tab-btn[data-view="${view}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
 }
 
 // Tracks window.visualViewport so --app-height (base.css) stays correct
@@ -88,13 +87,16 @@ window.onload = async () => {
         await loadSlotsScreen();
     }
 
-    // A transcript still waiting to be reviewed — land on the Transcripts tab.
+    // A transcript still waiting to be reviewed — land straight on the review screen.
     if (typeof getPendingTranscripts === 'function') {
         const pending = await getPendingTranscripts();
         if (pending.length) {
-            showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+            showView('transcripts');
             await loadTranscriptsTabList();
         }
+    }
+    if (typeof refreshRecordingBlockedState === 'function') {
+        await refreshRecordingBlockedState();
     }
 };
 

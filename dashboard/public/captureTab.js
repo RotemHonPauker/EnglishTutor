@@ -65,14 +65,11 @@ function refreshCaptureLog(previousMode) {
     }
 }
 
-// Same pending-transcript block the global record button enforces
-// (globalRecord.js's toggleGlobalRecording) — a recording still waiting to
-// be reviewed blocks this upload path too, since it's just another way in
-// to the same backlog.
+// Same pending-transcript block as the global record button (globalRecord.js).
 async function startRecordingUpload() {
     const pending = await getPendingTranscripts();
     if (pending.length) {
-        showView('transcripts', document.querySelector('.tab-btn[data-view="transcripts"]'));
+        showView('transcripts');
         await loadTranscriptsTabList();
         return;
     }
@@ -97,6 +94,29 @@ function resetCaptureLog() {
     }
 
     setAddInputMode((typeof isDictionarySpace === 'function' && isDictionarySpace()) ? 'dictionary' : 'type');
+
+    // Re-apply the record icon's blocked/ready look — not reset by setAddInputMode above.
+    if (typeof recordingBlocked !== 'undefined' && typeof applyCaptureRecordIconBlockedState === 'function') {
+        applyCaptureRecordIconBlockedState(recordingBlocked);
+    }
+}
+
+// ===== Record-mode icon's blocked state (mirrors globalRecord.js) =====
+// Swaps the 🎙️ icon for the transcript glyph and re-routes its tap to review instead of record mode.
+function applyCaptureRecordIconBlockedState(blocked) {
+    const btn = document.querySelector('#capture-mode-icons .capture-mode-icon-btn[data-mode="record"]');
+    if (!btn) return;
+    btn.textContent = blocked ? '📋' : '🎙️';
+    btn.title = blocked ? 'A recording is waiting to be processed — tap to review it' : 'Upload a recording';
+    btn.onclick = blocked
+        ? () => openPendingTranscriptReviewFromCapture()
+        : () => setAddInputMode('record', btn);
+}
+
+// Opens the same review wizard the blocked global record button opens.
+function openPendingTranscriptReviewFromCapture() {
+    showView('transcripts');
+    if (typeof loadTranscriptsTabList === 'function') loadTranscriptsTabList();
 }
 
 function applyNoSpaceUI(disabled) {
