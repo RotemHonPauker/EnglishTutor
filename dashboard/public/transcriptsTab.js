@@ -372,4 +372,5 @@ async function finishReview() {
     }
     if (typeof refreshRecordingBlockedState === 'function') await refreshRecordingBlockedState();
     if (typeof loadTranscriptsTabList === 'function') await loadTranscriptsTabList();
+    if (typeof checkAndCelebrateDailyGoal === 'function') checkAndCelebrateDailyGoal();
 }

@@ -584,7 +584,9 @@ function revealPracticeAnswer() {
 function advancePracticeStep() {
     practiceStepIndex++;
     if (practiceStepIndex >= practiceQueue.length) {
-        renderPracticeDone();
+        // Really done (there was something to practice) — close right away,
+        // no "Done — practiced N" screen to tap through first.
+        finishPracticeSession();
         return;
     }
     renderPracticeStep();
@@ -644,4 +646,5 @@ function finishPracticeSession() {
     renderTable();
     if (typeof renderPracticeSlotsScroll === 'function') renderPracticeSlotsScroll();
     if (typeof renderWeeklyProgressRow === 'function') renderWeeklyProgressRow();
+    if (typeof checkAndCelebrateDailyGoal === 'function') checkAndCelebrateDailyGoal();
 }

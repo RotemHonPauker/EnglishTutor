@@ -57,3 +57,20 @@
 .weekly-progress-fill-3 { background: rgba(37, 99, 235, 0.55); }
 .weekly-progress-fill-4 { background: rgba(37, 99, 235, 0.75); }
 .weekly-progress-fill-5 { background: rgba(37, 99, 235, 0.9); }
+
+/* The top tier (level 5) rendered as the app icon's own three tones
+   (loading.svg's gold, coral and magenta) instead of solid blue — makes
+   the single best day of the week stand out from the rest of the scale.
+   Same two classes as a fill-N rule, so this wins by coming after it. */
+.weekly-progress-day.weekly-progress-gold {
+    background: linear-gradient(135deg, #F0A709, #E4535D, #D800B1);
+    border-color: transparent;
+}
+
+/* Dark text instead of the usual light var(--text)/var(--text-muted) —
+   needed for contrast against the bright gradient. */
+.weekly-progress-day.weekly-progress-gold .weekly-progress-day-label,
+.weekly-progress-day.weekly-progress-gold .weekly-progress-day-cards,
+.weekly-progress-day.weekly-progress-gold .weekly-progress-day-minutes {
+    color: rgba(0, 0, 0, 0.65);
+}

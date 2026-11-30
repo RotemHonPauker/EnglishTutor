@@ -102,7 +102,7 @@ A single text input, with three small icon buttons (**⌨️ 📖 🎙️**).
 
 Your full phrase list as cards — in a dictionary space, each card is a looked-up word instead of a phrase.
 
-- **The weekly row**, at the very top, shows the last 7 days (cross-space, not scoped to the active space) as a strip of cells shaded by how much you practiced that day — darker means more of both recording time and cards practiced, out of a full day's worth of each.
+- **The weekly row**, at the very top, shows the last 7 days (cross-space, not scoped to the active space) as a strip of cells shaded by how much you practiced that day — darker means more of both recording time and cards practiced, out of a full day's worth of each. A day that reaches the top tier gets a gold gradient instead of the usual blue, to make your best days stand out.
 - **The schedule strip** is where you set the moments in your day worth capturing from. Each one gets a notification shortly beforehand, nudging you to record yourself living that part of your day. Anything you capture during that window gets labeled with it automatically, so afterward you can look back at exactly what came out of each part of your day.
   - Shows every space's slots, not just the active space's.
   - A slot belonging to the **active** space is tappable: tap it to see just what you captured during that window, with its own phrase count shown right on the pill.

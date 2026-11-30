@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="styles/archive.css">
     <link rel="stylesheet" href="styles/transcripts.css">
     <link rel="stylesheet" href="styles/weeklyProgress.css">
+    <link rel="stylesheet" href="styles/celebration.css">
 
     <!-- scope/serviceWorkerPath must spell out "EnglishTutor/sw.js" from the
          site root — GitHub Pages serves this from a project subpath, and a
@@ -508,6 +509,12 @@
     </div>
 </div>
 
+<!-- Today's-goal "well done" animation (celebration.js) — plain icon, no
+     modal chrome, pointer-events:none so it never blocks a tap. -->
+<div id="daily-goal-celebration-overlay" aria-hidden="true">
+    <img src="icons/loading.svg" alt="">
+</div>
+
 <script src="theme.js"></script>
 <script src="loadingOverlay.js"></script>
 
@@ -532,6 +539,7 @@
 <script src="archive.js"></script>
 <script src="weekendSettings.js"></script>
 <script src="weeklyProgress.js"></script>
+<script src="celebration.js"></script>
 <script src="slots.js"></script>
 <script src="practiceSession.js"></script>
 <script src="transcriptsTab.js"></script>

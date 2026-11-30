@@ -1,0 +1,31 @@
+/* celebration.css — the daily-goal "well done" animation (celebration.js).
+   The app icon spins down into a point, like water draining — fast, then
+   gone, so it never lingers in the way. */
+#daily-goal-celebration-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 999;
+}
+
+#daily-goal-celebration-overlay img {
+    width: min(85vw, 320px); /* starts almost filling the screen */
+    height: auto; /* keeps the logo's own (taller-than-wide) proportions */
+    opacity: 0;
+}
+
+#daily-goal-celebration-overlay.playing img {
+    /* linear, not eased — a non-linear curve restarts its own
+       slow-then-fast ramp at every keyframe stop, which reads as a stutter
+       right at the 60% mark. Linear keeps the shrink/spin at one constant
+       speed start to finish. */
+    animation: daily-goal-drain 0.7s linear forwards;
+}
+
+@keyframes daily-goal-drain {
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0.05) rotate(900deg); opacity: 0; }
+}

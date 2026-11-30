@@ -67,8 +67,11 @@ async function renderWeeklyProgressRow() {
         const dateString = dateStrings[i];
         const stats = statsByDate[dateString];
         const level = weeklyProgressFillLevel(weeklyProgressDayScore(stats));
+        // The top tier IS the "gold day" — one consistent bar, not two
+        // conditions that could disagree with each other.
+        const goldClass = level === 5 ? ' weekly-progress-gold' : '';
         return `
-            <div class="weekly-progress-day weekly-progress-fill-${level}">
+            <div class="weekly-progress-day weekly-progress-fill-${level}${goldClass}">
                 <span class="weekly-progress-day-label">${WEEKLY_PROGRESS_DAY_LABELS[d.getDay()]}</span>
                 <span class="weekly-progress-day-cards">${stats.cards_practiced}</span>
                 <span class="weekly-progress-day-minutes">${Math.round(stats.recorded_minutes)}m</span>
