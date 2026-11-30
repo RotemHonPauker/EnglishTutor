@@ -61,6 +61,10 @@ async function finishRecordingIntoTranscript(spaceId, transcriptText, durationMi
     await createTranscript({ spaceId, content: transcriptText, slotId: activeSlot?.id || null });
     if (typeof addRecordedMinutes === 'function' && durationMinutes != null) {
         await addRecordedMinutes(durationMinutes);
+        // Lets the Worker (notifySync.js/worker.js) know right away if today's
+        // recording goal was just reached, instead of waiting for the next
+        // app load to stop sending reminders.
+        if (typeof syncSlotsToNotifyServer === 'function') syncSlotsToNotifyServer();
     }
 
     if (spaceId !== activeSpaceId) {

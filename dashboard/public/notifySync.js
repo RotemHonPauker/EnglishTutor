@@ -1,9 +1,11 @@
 // notifySync.js — keeps the Cloudflare Worker backend's (fraza-notify)
-// stored copy of this device's slots/timezone/push-subscription-id up to
-// date. The Worker's own cron decides when a reminder actually fires and
-// talks to OneSignal directly; this file never does either.
-// Needs localDb.js (getAllSlots), weekendSettings.js (getWeekendDays) and
-// the OneSignal Web SDK (index.html's window.OneSignalDeferred) loaded first.
+// stored copy of this device's slots/timezone/push-subscription-id/today's
+// recorded minutes up to date. The Worker's own cron decides when a
+// reminder actually fires and talks to OneSignal directly; this file never
+// does either.
+// Needs localDb.js (getAllSlots, localDateString, getDailyStats),
+// weekendSettings.js (getWeekendDays) and the OneSignal Web SDK (index.html's
+// window.OneSignalDeferred) loaded first.
 
 const NOTIFY_WORKER_URL = 'https://fraza-notify.rotemhon.workers.dev';
 const DEVICE_ID_STORAGE_KEY = 'fraza-device-id';
@@ -40,6 +42,23 @@ async function getOneSignalSubscriptionId() {
     }
 }
 
+// Today's recorded minutes, for the Worker to stop sending reminders once the
+// daily goal (DAILY_RECORDED_MINUTES_CAP, worker.js) is met. Tagged with the
+// date it's for, so the Worker can tell a stale value from before midnight
+// apart from today's real total.
+async function getTodayRecordedMinutesForSync() {
+    try {
+        if (typeof localDateString !== 'function' || typeof getDailyStats !== 'function') {
+            return { todayDateKey: null, todayRecordedMinutes: 0 };
+        }
+        const todayDateKey = localDateString();
+        const stats = await getDailyStats([todayDateKey]);
+        return { todayDateKey, todayRecordedMinutes: stats[todayDateKey]?.recorded_minutes || 0 };
+    } catch (err) {
+        return { todayDateKey: null, todayRecordedMinutes: 0 };
+    }
+}
+
 // Fire-and-forget: a failed sync just leaves the Worker's copy stale until
 // the next successful one.
 async function syncSlotsToNotifyServer() {
@@ -47,12 +66,15 @@ async function syncSlotsToNotifyServer() {
         const allSlots = (typeof getAllSlots === 'function') ? await getAllSlots() : [];
         const oneSignalPlayerId = await getOneSignalSubscriptionId();
         const weekendDays = (typeof getWeekendDays === 'function') ? getWeekendDays() : null;
+        const { todayDateKey, todayRecordedMinutes } = await getTodayRecordedMinutesForSync();
 
         const body = {
             deviceId: getOrCreateDeviceId(),
             timezone: getDeviceTimezone(),
             oneSignalPlayerId,
             weekendDays,
+            todayDateKey,
+            todayRecordedMinutes,
             slots: allSlots.map(s => ({
                 id: s.id,
                 name: s.name || '',

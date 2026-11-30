@@ -135,8 +135,8 @@ This space's own time slots — not shown at all for a dictionary space.
 
 - Each slot has a name, a "Notify at" time (when the reminder fires), an "Active until" time (how long its window stays open for labeling anything captured during it), a color shared across every space in the app (so no two slots anywhere clash), an **Active** toggle (push reminders on/off), and applies on **🏖️ Weekend**, **💼 Weekday**, or **🗓️ Both** days. All of this is set from inside the slot's own modal.
 - **💼/🏖️**, the button next to "Add slot", decides which real days of the week count as the weekend for every slot's Weekend/Weekday/Both choice, app-wide (not per space).
+- Once you've recorded 7 minutes total in a day (across every space), reminders stop for the rest of that day.
 - See [🔔 Reminders](#-reminders-and-what-leaves-this-device) below for how the actual push works, and for a phone setting worth double-checking if a reminder isn't showing up.
-- Not shown at all for a dictionary space.
 
 ### 🔩 Setup tab
 
@@ -184,7 +184,7 @@ Since your data lives only on this device, **Backup** (in the Setup tab) is the 
 
 Reminders are the one feature that genuinely needs something outside this device: a push notification has to be delivered by someone while the app itself isn't running, which a purely local, no-backend app can't do on its own.
 
-**What actually leaves this device:** only a slot's name, its notify/active times, its color, its Weekend/Weekday mode, this device's timezone, and a push-subscription id handed out by the browser's own push service (via OneSignal) — sent to a small Cloudflare Worker (`fraza-notify`) whenever a slot or the weekend-days setting changes. The Worker runs on a schedule, decides which slots are due, and asks OneSignal's API to deliver the push — it's the only place holding OneSignal's own secret key.
+**What actually leaves this device:** only a slot's name, its notify/active times, its color, its Weekend/Weekday mode, this device's timezone, today's total recorded minutes (so reminders can stop once you've hit the daily goal — see Schedule tab above), and a push-subscription id handed out by the browser's own push service (via OneSignal) — sent to a small Cloudflare Worker (`fraza-notify`) whenever a slot or the weekend-days setting changes, or a recording finishes. The Worker runs on a schedule, decides which slots are due, and asks OneSignal's API to deliver the push — it's the only place holding OneSignal's own secret key.
 
 There's no login or account tying this to you personally — the Worker just recognizes this browser by a random id it generates once and stores locally, same spirit as the device-scoped audio cache.
 
