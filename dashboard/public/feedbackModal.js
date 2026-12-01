@@ -32,7 +32,7 @@ const FEEDBACK_PROBLEM_OPTIONS = [
 
 const FEEDBACK_MOTIVATION_OPTIONS = [
     'Want a second language in my routine',
-    'Recently relocated, learning the language',
+    'Recently relocated to a new place',
     'Want to talk to locals on my next trip',
     'For my career',
 ];

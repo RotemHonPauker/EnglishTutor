@@ -29,8 +29,8 @@
 }
 
 #feedback-stats-summary {
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 0.75rem;
+    line-height: 1.35;
     color: var(--text);
     text-align: center;
 }
@@ -38,7 +38,7 @@
 .feedback-stat-highlight {
     background: rgba(37, 99, 235, 0.25);
     color: var(--accent-text);
-    padding: 1px 6px;
+    padding: 1px 4px;
     border-radius: 6px;
     font-weight: 600;
     white-space: nowrap;
