@@ -78,6 +78,16 @@ window.onload = async () => {
     }
     await migrateLegacyPendingTranscripts();
 
+    // One-time repair for phrases a now-fixed bug hid from their own
+    // space (see localDb.js's fixCrossSpaceSlotAssignments) — tells you if
+    // it actually found and recovered any.
+    if (typeof fixCrossSpaceSlotAssignments === 'function') {
+        const fixedCount = await fixCrossSpaceSlotAssignments();
+        if (fixedCount > 0) {
+            alert(`Found and recovered ${fixedCount} card${fixedCount === 1 ? '' : 's'} that a bug had hidden. They're back in their space's list now, unlabeled (no slot assigned) — you may want to reassign them.`);
+        }
+    }
+
     await loadSpaces();
     if (typeof applyDictionaryModeUI === 'function') {
         applyDictionaryModeUI();

@@ -65,7 +65,8 @@ async function renderTranscriptsTab() {
 // when the recording's length couldn't be determined.
 async function finishRecordingIntoTranscript(spaceId, transcriptText, durationMinutes) {
     const activeSlot = typeof findActiveSlotNow === 'function' ? await findActiveSlotNow() : null;
-    await createTranscript({ spaceId, content: transcriptText, slotId: activeSlot?.id || null });
+    const slotId = (activeSlot && activeSlot.space_id === spaceId) ? activeSlot.id : null;
+    await createTranscript({ spaceId, content: transcriptText, slotId });
     if (typeof addRecordedMinutes === 'function' && durationMinutes != null) {
         await addRecordedMinutes(durationMinutes);
         // Lets the Worker (notifySync.js/worker.js) know right away if today's
