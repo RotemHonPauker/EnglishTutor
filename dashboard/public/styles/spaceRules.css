@@ -190,3 +190,25 @@
     line-height: 1.5;
     color: var(--text-muted);
 }
+
+/* ===== Feedback section (Setup tab) ===== */
+
+#feedback-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#feedback-section .mode-toggle {
+    padding: 0;
+}
+
+#feedback-intro {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
