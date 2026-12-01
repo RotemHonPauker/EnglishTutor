@@ -214,8 +214,8 @@ function renderFeedbackDynamicSection() {
     freeTextLabelEl.textContent = {
         idea: 'Tell me about your idea.',
         new: 'Tell me what brought you to the app.',
-        positive: 'I’d love to hear why you use the app and how it’s helping you.',
-        problem: 'I’d love to hear more about the problem.',
+        positive: 'Tell me what’s working for you.',
+        problem: 'Tell me what’s not working for you.',
     }[mode];
 }
 
