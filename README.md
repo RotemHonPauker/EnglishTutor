@@ -40,7 +40,7 @@ Takes about 2 minutes, start to finish — just a key and a link.
 - Open **[rotemhonpauker.github.io/EnglishTutor](https://rotemhonpauker.github.io/EnglishTutor/)** on your phone (or computer).
 - The first time, it asks for your Gemini API key — paste the one from step 1. It's saved on this device and won't ask again.
 - To install it as an app on your phone: "Add to Home Screen" (Safari, via the share button) or "Install app" (Chrome, via the ⋮ menu). It opens full-screen from then on, like a native app.
-- Repeat this once per new device (phone, another computer) — nothing carries over between devices on its own, except what you move yourself with **Backup** (export on the old device, import on the new one — see [💾 Backup](#-backup) above).
+- Repeat this once per new device (phone, another computer) — nothing carries over between devices on its own, except what you move yourself with **Backup** (export on the old device, import on the new one — see [💾 Backup](#-backup) below).
 
 ---
 
@@ -126,7 +126,7 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - A slot belonging to the **active** space is tappable: tap it to see just what you captured during that window, with its own phrase count shown right on the pill.
   - An extra **"Unlabeled"** pill (its own space's name shown underneath, same as a real slot) covers anything captured outside any window.
   - A slot belonging to a **different** space stays informational only — no count, nothing to tap.
-  - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Schedule tab below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too (dimmed, same look as a disabled slot) so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A disabled (inactive) slot never shows up here, with or without that toggle on.
+  - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Schedule tab below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A slot you've turned off, though, is never shown here — with or without that toggle on.
   - In a dictionary space (no slot concept at all), the whole strip is purely informational.
 - **Cards** have:
   - **Level / language code badge**: toggles which translation is shown — "Level 1"/"Level 2" in a progression space, or the actual language code (e.g. "EN"/"CS") in a bridge space, since there variant 2 is a different language, not a more advanced version of variant 1.
