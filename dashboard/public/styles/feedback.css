@@ -127,22 +127,3 @@
 #feedback-free-text:focus {
     border-color: #2563eb;
 }
-
-/* ===== Toast ===== */
-
-#feedback-toast {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: 84px; /* clears the bottom tab bar */
-    z-index: 998;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 0.9375rem;
-    color: var(--text);
-    text-align: center;
-    cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}

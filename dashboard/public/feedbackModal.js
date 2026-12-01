@@ -1,9 +1,10 @@
 // feedbackModal.js — a lightweight in-app feedback form (openFeedbackModal).
 // Two entry points: the Setup tab's always-available "Send feedback" button,
-// and a small toast shown briefly after the daily-goal celebration
-// (celebration.js), which opens the same modal. Builds a fully pre-filled
-// mailto: link — whoever sends it only has to tap Send in their own mail
-// app, nothing left to type.
+// and a direct, throttled open right after the daily-goal celebration
+// (celebration.js's maybeOpenFeedbackPrompt) — same modal either way, just
+// with "Cancel" swapped for "Remind me later" when it opened itself rather
+// than being asked for. Builds a fully pre-filled mailto: link — whoever
+// sends it only has to tap Send in their own mail app, nothing left to type.
 // Needs localDb.js (localDateString, getDailyStats) and slots.js
 // (getAllSlots) loaded first.
 
@@ -42,6 +43,7 @@ let feedbackActiveOptionsList = FEEDBACK_PROBLEM_OPTIONS;
 let feedbackActiveOptionsKind = 'problem'; // 'problem' | 'motivation', just for the email's section label
 let feedbackBranch = 'active'; // 'new' | 'inactive' | 'active' — tenure/activity, fixed for the life of one open modal
 let feedbackStatsLines = [];
+let feedbackIsAutoPrompt = false; // true when opened by maybeOpenFeedbackPrompt rather than the Setup button
 
 // First time anything reads this, today becomes "install day" — there's no
 // way to know an existing user's real original install date retroactively,
@@ -93,7 +95,8 @@ function feedbackWeeklyActivityScore(minutes, cards) {
     return (minutesShare + cardsShare) / 2;
 }
 
-async function openFeedbackModal() {
+async function openFeedbackModal(isAutoPrompt) {
+    feedbackIsAutoPrompt = !!isAutoPrompt;
     feedbackSelectedReaction = null;
     feedbackSelectedOptions = new Set();
 
@@ -159,6 +162,10 @@ async function openFeedbackModal() {
 
     document.getElementById('feedback-free-text').value = '';
     renderFeedbackDynamicSection();
+
+    // Opened on its own after a celebration, closing isn't really "cancel" —
+    // nothing was asked for, so it's more that it'll come back another time.
+    document.getElementById('feedback-cancel-btn').textContent = feedbackIsAutoPrompt ? 'Remind me later' : 'Cancel';
 
     document.getElementById('feedback-modal-overlay').style.display = 'flex';
 }
@@ -258,58 +265,48 @@ function submitFeedback() {
     closeFeedbackModal();
 }
 
-// ===== Contextual toast — shown briefly after the daily-goal celebration
+// ===== Throttled auto-open — called after the daily-goal celebration
 // (celebration.js), separate from the always-available Setup tab button.
-// Auto-hides itself if not tapped. Throttled (see isFeedbackToastDue) so it
-// doesn't nag every single time the daily goal is hit. =====
-const FEEDBACK_TOAST_FIRST_SHOWN_KEY = 'fraza-feedback-toast-first-shown';
-const FEEDBACK_TOAST_LAST_SHOWN_KEY = 'fraza-feedback-toast-last-shown';
-const FEEDBACK_TOAST_FIRST_WEEK_DAYS = 7;
-const FEEDBACK_TOAST_REPEAT_DAYS = 14;
+// No in-between nudge: if it's due, the full modal just opens. Throttled
+// (see isFeedbackPromptDue) so it doesn't nag every single time the daily
+// goal is hit — closing it either way (Remind me later, or just the X) is
+// treated the same as not having shown it: the very next "due" check (per
+// the schedule below) is what decides when it comes back, nothing special
+// is recorded for having been dismissed. =====
+const FEEDBACK_PROMPT_FIRST_SHOWN_KEY = 'fraza-feedback-prompt-first-shown';
+const FEEDBACK_PROMPT_LAST_SHOWN_KEY = 'fraza-feedback-prompt-last-shown';
+const FEEDBACK_PROMPT_FIRST_WEEK_DAYS = 7;
+const FEEDBACK_PROMPT_REPEAT_DAYS = 14;
 
-// Once in the toast's first week ever shown, then at most once every two
+// Once in the prompt's first week ever shown, then at most once every two
 // weeks after that.
-function isFeedbackToastDue() {
+function isFeedbackPromptDue() {
     try {
-        const today = localDateString();
-        const firstShown = localStorage.getItem(FEEDBACK_TOAST_FIRST_SHOWN_KEY);
+        const firstShown = localStorage.getItem(FEEDBACK_PROMPT_FIRST_SHOWN_KEY);
         if (!firstShown) return true; // never shown before — this is the one first-week slot
         const daysSinceFirst = feedbackDaysSinceInstall(firstShown); // same day-diff math, different date
-        if (daysSinceFirst < FEEDBACK_TOAST_FIRST_WEEK_DAYS) return false; // first week's slot already used
-        const lastShown = localStorage.getItem(FEEDBACK_TOAST_LAST_SHOWN_KEY) || firstShown;
-        return feedbackDaysSinceInstall(lastShown) >= FEEDBACK_TOAST_REPEAT_DAYS;
+        if (daysSinceFirst < FEEDBACK_PROMPT_FIRST_WEEK_DAYS) return false; // first week's slot already used
+        const lastShown = localStorage.getItem(FEEDBACK_PROMPT_LAST_SHOWN_KEY) || firstShown;
+        return feedbackDaysSinceInstall(lastShown) >= FEEDBACK_PROMPT_REPEAT_DAYS;
     } catch (err) {
         return false; // can't tell when it last showed — safer to skip than to nag
     }
 }
 
-function markFeedbackToastShown() {
+function markFeedbackPromptShown() {
     try {
         const today = localDateString();
-        if (!localStorage.getItem(FEEDBACK_TOAST_FIRST_SHOWN_KEY)) {
-            localStorage.setItem(FEEDBACK_TOAST_FIRST_SHOWN_KEY, today);
+        if (!localStorage.getItem(FEEDBACK_PROMPT_FIRST_SHOWN_KEY)) {
+            localStorage.setItem(FEEDBACK_PROMPT_FIRST_SHOWN_KEY, today);
         }
-        localStorage.setItem(FEEDBACK_TOAST_LAST_SHOWN_KEY, today);
+        localStorage.setItem(FEEDBACK_PROMPT_LAST_SHOWN_KEY, today);
     } catch (err) {
-        // Best-effort — worst case the toast shows a bit more than intended.
+        // Best-effort — worst case it shows a bit more than intended.
     }
 }
 
-let feedbackToastTimeout = null;
-
-function showFeedbackToast() {
-    if (!isFeedbackToastDue()) return;
-    const toast = document.getElementById('feedback-toast');
-    if (!toast) return;
-    markFeedbackToastShown();
-    clearTimeout(feedbackToastTimeout);
-    toast.style.display = 'block';
-    feedbackToastTimeout = setTimeout(() => { toast.style.display = 'none'; }, 6000);
-}
-
-function handleFeedbackToastTap() {
-    clearTimeout(feedbackToastTimeout);
-    const toast = document.getElementById('feedback-toast');
-    if (toast) toast.style.display = 'none';
-    openFeedbackModal();
+function maybeOpenFeedbackPrompt() {
+    if (!isFeedbackPromptDue()) return;
+    markFeedbackPromptShown();
+    openFeedbackModal(true);
 }

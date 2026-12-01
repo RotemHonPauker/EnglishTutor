@@ -30,9 +30,9 @@ function playDailyGoalCelebration() {
     overlay.classList.add('playing');
 
     // Once the animation's done (not during — it's gone in a flash), offer
-    // the feedback toast (feedbackModal.js). A separate, dismissible nudge
-    // from the always-available Setup tab button.
-    if (typeof showFeedbackToast === 'function') {
-        setTimeout(showFeedbackToast, DAILY_GOAL_ANIMATION_MS);
+    // the feedback modal (feedbackModal.js) directly — throttled so it
+    // doesn't nag every single time the daily goal is hit.
+    if (typeof maybeOpenFeedbackPrompt === 'function') {
+        setTimeout(maybeOpenFeedbackPrompt, DAILY_GOAL_ANIMATION_MS);
     }
 }
