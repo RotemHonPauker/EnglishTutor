@@ -11,10 +11,14 @@
     flex-shrink: 0;
 }
 
+#feedback-modal {
+    gap: 10px;
+}
+
 #feedback-modal-scroll {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     overflow-y: auto;
     flex: 1 1 auto;
     min-height: 0;
@@ -25,8 +29,8 @@
 }
 
 #feedback-stats-summary {
-    font-size: 0.9375rem;
-    line-height: 1.5;
+    font-size: 0.8125rem;
+    line-height: 1.4;
     color: var(--text);
     text-align: center;
 }

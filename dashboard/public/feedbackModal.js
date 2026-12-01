@@ -18,7 +18,7 @@ const FEEDBACK_REACTIONS = [
     { id: 'loving', emoji: '😍', label: 'Loving it' },
     { id: 'good', emoji: '🙂', label: 'Pretty good' },
     { id: 'bothered', emoji: '😕', label: 'Bothered' },
-    { id: 'idea', emoji: '💡', label: 'I have an idea' },
+    { id: 'idea', emoji: '💡', label: 'Idea' },
 ];
 
 // Kept short on purpose — these render as single-line chips on a narrow
