@@ -42,6 +42,13 @@ async function renderTranscriptsTab() {
 
     if (!toReview) {
         renderReviewIdle();
+        // Nothing left to review — if the wizard screen is the one actually
+        // showing right now, don't just leave the idle message up, go back
+        // to Practice automatically.
+        const transcriptsView = document.getElementById('view-transcripts');
+        if (transcriptsView && transcriptsView.classList.contains('active')) {
+            showView('practice');
+        }
         return;
     }
 
@@ -141,11 +148,6 @@ function renderReviewIdle() {
     if (hint) hint.style.display = 'none';
     const blockedNote = document.getElementById('transcript-review-blocked-note');
     if (blockedNote) blockedNote.style.display = 'none';
-
-    const body = document.getElementById('transcript-review-body');
-    body.classList.remove('loading');
-    body.classList.add('empty');
-    body.innerHTML = '<div class="recording-info-note">🎙️<br>Nothing to review — a new recording\'s transcript shows up here.</div>';
 }
 
 // ===== The review screen itself =====

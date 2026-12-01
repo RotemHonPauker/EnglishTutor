@@ -154,8 +154,17 @@ async function renderPracticeSlotsScroll() {
             ? unlabeledCount > 0
             : ownSlots.some(s => s.id === selectedSlotBucketId);
         if (!stillValid) {
-            const activeOwnNow = ownSlots.filter(matchesToday).find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes);
-            selectedSlotBucketId = activeOwnNow ? activeOwnNow.id : (ownSlots[0]?.id ?? (unlabeledCount > 0 ? 'unlabeled' : null));
+            const ownToday = ownSlots.filter(matchesToday);
+            const activeOwnNow = ownToday.find(s => s.start_minutes <= nowMinutes && nowMinutes < s.end_minutes);
+            // No slot of ours is active right now — fall back to the next
+            // one coming up today (earliest start time after now), not just
+            // whichever slot happens to be first in the list.
+            const nextOwnToday = !activeOwnNow
+                ? ownToday.filter(s => s.start_minutes > nowMinutes).sort((a, b) => a.start_minutes - b.start_minutes)[0]
+                : null;
+            selectedSlotBucketId = activeOwnNow ? activeOwnNow.id
+                : nextOwnToday ? nextOwnToday.id
+                : (ownSlots[0]?.id ?? (unlabeledCount > 0 ? 'unlabeled' : null));
         }
     }
 
@@ -178,7 +187,11 @@ async function renderPracticeSlotsScroll() {
         const isNext = !!next && s.id === next.id;
         const isDayMismatch = !matchesToday(s);
         const style = s.color ? `background:${s.color}; color:${getContrastColor(s.color)}; --slot-color:${s.color};` : '';
-        const classes = ['practice-slot-pill', isActive ? 'current' : '', isNext ? 'next' : '', isOwn ? 'selectable' : '', isSelected ? 'selected' : '', isDayMismatch ? 'day-mismatch' : ''].filter(Boolean).join(' ');
+        // current/next only get their own border when they're also the
+        // selected pill — otherwise two pills would show the same blue
+        // border at once (the real current/next slot, and whichever one
+        // was picked to filter by), which reads as two different things.
+        const classes = ['practice-slot-pill', (isActive && isSelected) ? 'current' : '', (isNext && isSelected) ? 'next' : '', isOwn ? 'selectable' : '', isSelected ? 'selected' : '', isDayMismatch ? 'day-mismatch' : ''].filter(Boolean).join(' ');
         return `
         <div class="${classes}" style="${style}" ${isOwn ? `onclick="selectSlotBucket('${s.id}')"` : ''}>
             <span class="practice-slot-pill-time">${formatSlotRange(s.start_minutes, s.end_minutes)}</span>

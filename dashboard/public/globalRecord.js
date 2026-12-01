@@ -215,7 +215,7 @@ function applyGlobalRecordButtonUI() {
     if (svg) svg.innerHTML = showBlocked ? RECORD_BLOCKED_ICON_SVG : RECORD_MIC_ICON_SVG;
 
     const labelText = globalRecordState === 'recording' ? '0:00'
-        : globalRecordState === 'processing' ? 'Saving…'
+        : globalRecordState === 'processing' ? 'Processing…'
         : globalRecordState === 'picking' ? 'Choose...'
         : (showBlocked ? 'Review' : 'Record');
     if (label) label.textContent = labelText;

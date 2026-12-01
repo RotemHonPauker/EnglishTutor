@@ -99,9 +99,13 @@
 
 #capture-send-btn {
     flex-shrink: 0;
-    padding: 6px 12px;
-    font-size: 1rem;
+    height: 34px;
+    padding: 0 16px;
+    font-size: 1.125rem;
     line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* ===== Content area — swaps between the textarea and the record button;
@@ -130,11 +134,11 @@
 }
 
 .capture-mode-icon-btn {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border-radius: 50%;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;

@@ -22,7 +22,7 @@
        slow-then-fast ramp at every keyframe stop, which reads as a stutter
        right at the 60% mark. Linear keeps the shrink/spin at one constant
        speed start to finish. */
-    animation: daily-goal-drain 0.7s linear forwards;
+    animation: daily-goal-drain 1s linear forwards;
 }
 
 @keyframes daily-goal-drain {
