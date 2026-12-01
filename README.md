@@ -8,6 +8,9 @@ Fraza is built for learners who already have a basic grasp of a language, helpin
 
 ## Contents
 
+- [🚀 Install](#-install)
+  - [1. Get a Gemini API key](#1-get-a-gemini-api-key)
+  - [2. Open the app and install it](#2-open-the-app-and-install-it)
 - [📱 Screenshots](#-screenshots)
 - [🔧 How it works](#-how-it-works)
   - [🌍 Spaces](#-spaces)
@@ -20,9 +23,24 @@ Fraza is built for learners who already have a basic grasp of a language, helpin
 - [💾 Backup](#-backup)
 - [🔔 Reminders, and what leaves this device](#-reminders-and-what-leaves-this-device)
 - [🔑 Keys, and what actually protects your data](#-keys-and-what-actually-protects-your-data)
-- [🚀 Setup](#-setup)
-  - [1. Get a Gemini API key](#1-get-a-gemini-api-key)
-  - [2. Open the app and install it](#2-open-the-app-and-install-it)
+
+---
+
+## 🚀 Install
+
+Takes about 2 minutes, start to finish — just a key and a link.
+
+### 1. Get a Gemini API key
+
+- Go to **aistudio.google.com** → **API Keys** in the left sidebar → **Create API Key** (pick or create a Google Cloud project if prompted).
+- You'll paste this into the app itself in step 2 — it isn't needed anywhere else.
+
+### 2. Open the app and install it
+
+- Open **[rotemhonpauker.github.io/EnglishTutor](https://rotemhonpauker.github.io/EnglishTutor/)** on your phone (or computer).
+- The first time, it asks for your Gemini API key — paste the one from step 1. It's saved on this device and won't ask again.
+- To install it as an app on your phone: "Add to Home Screen" (Safari, via the share button) or "Install app" (Chrome, via the ⋮ menu). It opens full-screen from then on, like a native app.
+- Repeat this once per new device (phone, another computer) — nothing carries over between devices on its own, except what you move yourself with **Backup** (export on the old device, import on the new one — see [💾 Backup](#-backup) above).
 
 ---
 
@@ -155,14 +173,14 @@ Not shown at all for a dictionary space.
 
 ## 🧱 Stack
 
-| Piece                           | Technology                                                   |
-| -------------------------------- | -------------------------------------------------------------- |
-| Translation & audio processing  | Google Gemini (`gemini-3.6-flash`), called straight from the browser |
-| Text-to-speech                  | Google Gemini TTS (`gemini-3.8-flash-lite-tts`), called straight from the browser |
-| Storage                         | IndexedDB, built into the browser — your phrases, transcripts, and spaces never leave this device unless you export them |
-| Reminders                       | OneSignal (Web Push) + a small Cloudflare Worker that decides when each slot's reminder is due — see [🔔 Reminders](#-reminders-and-what-leaves-this-device) below |
-| Hosting                         | Any static file host (GitHub Pages, Netlify, or your own computer for local use) — plain HTML/CSS/JS, no build step, no server process for the app itself |
-| App install                     | PWA (manifest + service worker)                                |
+| Piece                          | Technology                                                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Translation & audio processing | Google Gemini (`gemini-3.6-flash`), called straight from the browser                                                                                               |
+| Text-to-speech                 | Google Gemini TTS (`gemini-3.8-flash-lite-tts`), called straight from the browser                                                                                  |
+| Storage                        | IndexedDB, built into the browser — your phrases, transcripts, and spaces never leave this device unless you export them                                           |
+| Reminders                      | OneSignal (Web Push) + a small Cloudflare Worker that decides when each slot's reminder is due — see [🔔 Reminders](#-reminders-and-what-leaves-this-device) below |
+| Hosting                        | Any static file host (GitHub Pages, Netlify, or your own computer for local use) — plain HTML/CSS/JS, no build step, no server process for the app itself          |
+| App install                    | PWA (manifest + service worker)                                                                                                                                    |
 
 ---
 
@@ -211,24 +229,6 @@ Your Gemini API key lives only in this device's browser storage (`localStorage`)
 2. **A malicious browser extension** — installed in the same browser, with permission to read page content.
 3. **Physical access to an unlocked phone, or forensic recovery tools** — reads device storage directly.
 
-Put simply: it can't be stolen unless your phone is already compromised (rooted/jailbroken) or physically in someone else's hands. Short of that, the browser itself is what keeps it safe — every website gets its own completely isolated storage, so no *other* app on your phone and no *other* website you visit can ever read Fraza's `localStorage`. Installing Fraza as a PWA doesn't change any of this — it still runs inside the browser's engine, under that same storage isolation, like any website.
+Put simply: it can't be stolen unless your phone is already compromised (rooted/jailbroken) or physically in someone else's hands. Short of that, the browser itself is what keeps it safe — every website gets its own completely isolated storage, so no _other_ app on your phone and no _other_ website you visit can ever read Fraza's `localStorage`. Installing Fraza as a PWA doesn't change any of this — it still runs inside the browser's engine, under that same storage isolation, like any website.
 
 The same is true of your actual data — your phrases, transcripts — which also lives only in this device's browser storage (IndexedDB), nowhere else, while the recording itself is never stored anywhere at all, only the resulting transcript text is kept.
-
----
-
-## 🚀 Setup
-
-Total setup time: roughly 2 minutes. Nothing to install on a computer, no account to create — just a key and a link.
-
-### 1. Get a Gemini API key
-
-- Go to **aistudio.google.com** → **API Keys** in the left sidebar → **Create API Key** (pick or create a Google Cloud project if prompted).
-- You'll paste this into the app itself in step 2 — it isn't needed anywhere else.
-
-### 2. Open the app and install it
-
-- Open **[rotemhonpauker.github.io/EnglishTutor](https://rotemhonpauker.github.io/EnglishTutor/)** on your phone (or computer).
-- The first time, it asks for your Gemini API key — paste the one from step 1. It's saved on this device and won't ask again.
-- To install it as an app on your phone: "Add to Home Screen" (Safari, via the share button) or "Install app" (Chrome, via the ⋮ menu). It opens full-screen from then on, like a native app.
-- Repeat this once per new device (phone, another computer) — nothing carries over between devices on its own, except what you move yourself with **Backup** (export on the old device, import on the new one — see [💾 Backup](#-backup) above).
