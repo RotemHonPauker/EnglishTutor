@@ -18,6 +18,8 @@ async function checkAndCelebrateDailyGoal() {
     }
 }
 
+const DAILY_GOAL_ANIMATION_MS = 1000; // matches celebration.css's daily-goal-drain duration
+
 function playDailyGoalCelebration() {
     const overlay = document.getElementById('daily-goal-celebration-overlay');
     if (!overlay) return;
@@ -26,4 +28,11 @@ function playDailyGoalCelebration() {
     overlay.classList.remove('playing');
     void overlay.offsetWidth;
     overlay.classList.add('playing');
+
+    // Once the animation's done (not during — it's gone in a flash), offer
+    // the feedback toast (feedbackModal.js). A separate, dismissible nudge
+    // from the always-available Setup tab button.
+    if (typeof showFeedbackToast === 'function') {
+        setTimeout(showFeedbackToast, DAILY_GOAL_ANIMATION_MS);
+    }
 }

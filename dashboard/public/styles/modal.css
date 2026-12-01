@@ -92,7 +92,8 @@
 #unsaved-rules-modal-overlay,
 #move-phrase-modal-overlay,
 #mode-mismatch-modal-overlay,
-#weekend-days-modal-overlay {
+#weekend-days-modal-overlay,
+#feedback-modal-overlay {
     position: fixed;
     inset: 0;
     background: var(--overlay);
@@ -116,7 +117,8 @@
 }
 
 #slot-picker-modal,
-#move-phrase-modal {
+#move-phrase-modal,
+#feedback-modal {
     max-height: 80vh;
     overflow-y: auto;
 }

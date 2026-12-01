@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="styles/transcripts.css">
     <link rel="stylesheet" href="styles/weeklyProgress.css">
     <link rel="stylesheet" href="styles/celebration.css">
+    <link rel="stylesheet" href="styles/feedback.css">
 
     <!-- scope/serviceWorkerPath must spell out "EnglishTutor/sw.js" from the
          site root — GitHub Pages serves this from a project subpath, and a
@@ -134,6 +135,13 @@
                     <button type="button" class="mode-toggle-btn active" onclick="handleCopyInviteClick()">👋 Copy invite message</button>
                 </div>
                 <span id="invite-status" class="backup-status"></span>
+            </div>
+            <div id="feedback-section">
+                <div id="space-rules-header">Feedback</div>
+                <div id="feedback-intro">Tell me how it's going — a few taps, already a ready-to-send email.</div>
+                <div class="mode-toggle">
+                    <button type="button" class="mode-toggle-btn active" onclick="openFeedbackModal()">📬 Send feedback</button>
+                </div>
             </div>
             <div id="space-rules-section">
                 <div id="space-rules-header">Translation &amp; Transcription Guidelines</div>
@@ -515,6 +523,35 @@
     <img src="icons/loading.svg" alt="">
 </div>
 
+<!-- Small dismissible nudge shown right after the celebration above finishes
+     (celebration.js/feedbackModal.js) — taps straight into the same
+     feedback modal as the Setup tab's own button. Auto-hides on its own. -->
+<div id="feedback-toast" style="display:none" onclick="handleFeedbackToastTap()">📬 Tell me how this is going</div>
+
+<div id="feedback-modal-overlay" style="display:none">
+    <div id="feedback-modal" class="confirm-modal">
+        <div class="modal-header">
+            <span>📬 Tell me about your experience</span>
+        </div>
+
+        <div id="feedback-chip-row" class="feedback-chip-row"></div>
+
+        <div id="feedback-stats-summary" class="feedback-stats-summary"></div>
+        <div id="feedback-personalized-line" class="feedback-personalized-line"></div>
+
+        <div id="feedback-options-label" class="feedback-section-label"></div>
+        <div id="feedback-problem-chips" class="feedback-chip-row feedback-chip-row--wrap"></div>
+
+        <div id="feedback-free-text-label" class="feedback-section-label"></div>
+        <textarea id="feedback-free-text" rows="3" placeholder="Write in whatever language you like"></textarea>
+
+        <div class="modal-footer">
+            <button type="button" onclick="closeFeedbackModal()">Cancel</button>
+            <button type="button" class="primary" onclick="submitFeedback()">Send feedback</button>
+        </div>
+    </div>
+</div>
+
 <script src="theme.js"></script>
 <script src="loadingOverlay.js"></script>
 
@@ -540,6 +577,7 @@
 <script src="weekendSettings.js"></script>
 <script src="weeklyProgress.js"></script>
 <script src="celebration.js"></script>
+<script src="feedbackModal.js"></script>
 <script src="slots.js"></script>
 <script src="practiceSession.js"></script>
 <script src="transcriptsTab.js"></script>
