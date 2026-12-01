@@ -17,7 +17,7 @@ const FEEDBACK_INACTIVE_THRESHOLD = 0.25; // same blended-score idea as weeklyPr
 const FEEDBACK_REACTIONS = [
     { id: 'loving', emoji: '😍', label: 'Loving it' },
     { id: 'good', emoji: '🙂', label: 'Pretty good' },
-    { id: 'bothered', emoji: '😕', label: 'Something’s bothering me' },
+    { id: 'bothered', emoji: '😕', label: 'Bothered' },
     { id: 'idea', emoji: '💡', label: 'I have an idea' },
 ];
 
@@ -31,9 +31,9 @@ const FEEDBACK_PROBLEM_OPTIONS = [
 ];
 
 const FEEDBACK_MOTIVATION_OPTIONS = [
-    'I want a second language in my routine',
-    'I relocated and want to learn the language',
-    'I’m planning a trip and want to communicate with locals',
+    'Want a second language in my routine',
+    'Recently relocated, learning the language',
+    'Want to talk to locals on my next trip',
     'For my career',
 ];
 
@@ -121,6 +121,10 @@ async function openFeedbackModal(isAutoPrompt) {
         ? ['In the last week you’ve', `recorded ${minutesText}, practiced ${cardsText}.`]
         : ['In the last week you’ve', 'recorded or practiced nothing yet.'];
 
+    // The install-date line still goes in the email (same four buckets as
+    // always: today / about a week ago / about a month ago / a while ago)
+    // even though it's dropped from what's shown on screen below, in favor
+    // of folding tenure into the headline instead (Fresh pal / Old pal).
     feedbackStatsLines = [
         `You installed Fraza ${recencyLabel}.`,
         ...activityLines,
@@ -144,7 +148,6 @@ async function openFeedbackModal(isAutoPrompt) {
         ? `recorded ${hi(minutesText, minutesRounded > 0)}, practiced ${hi(cardsText, totals.cards > 0)}.`
         : 'recorded or practiced nothing yet.';
     const statsHtml = [
-        `You installed Fraza ${recencyLabel}.`,
         'In the last week you’ve',
         activityLineHtml,
         `You’ve created ${hi(slotsText, slotCount > 0)} in the app.`,
@@ -200,8 +203,8 @@ function renderFeedbackDynamicSection() {
     feedbackActiveOptionsList = mode === 'problem' ? FEEDBACK_PROBLEM_OPTIONS : FEEDBACK_MOTIVATION_OPTIONS;
     feedbackActiveOptionsKind = mode === 'problem' ? 'problem' : 'motivation';
     sectionLabelEl.textContent = mode === 'problem'
-        ? 'Running into a problem? Pick any that fit, or none.'
-        : 'What brought you here? Pick any that fit, or none.';
+        ? 'Running into a problem? Pick any, or none.'
+        : 'What brought you here? Pick any, or none.';
     sectionLabelEl.style.display = '';
     chipsEl.style.display = '';
     chipsEl.innerHTML = feedbackActiveOptionsList.map((label, i) => `

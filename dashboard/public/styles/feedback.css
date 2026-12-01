@@ -1,11 +1,29 @@
 /* feedback.css — the feedback modal (feedbackModal.js) and the small toast
-   that follows the daily-goal celebration (celebration.css/js). Chip look
-   borrowed from modal.css's .weekend-day-chip, just not forced into equal
-   flex widths since these labels vary a lot in length. */
+   that follows the daily-goal celebration (celebration.css/js). */
 
-/* Full sentences, centered like a short stanza — no colons, bigger/brighter
-   than a muted caption since this is meant to build trust, not fade into
-   the background. */
+/* Pinned header/footer; only the middle scrolls if needed. */
+#feedback-modal {
+    overflow-y: visible;
+}
+
+#feedback-modal .modal-header,
+#feedback-modal .modal-footer {
+    flex-shrink: 0;
+}
+
+#feedback-modal-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+#feedback-modal-scroll > * {
+    flex-shrink: 0;
+}
+
 #feedback-stats-summary {
     font-size: 0.9375rem;
     line-height: 1.5;
@@ -13,17 +31,15 @@
     text-align: center;
 }
 
-/* Calls out the number+unit pairs that actually happened (23 minutes, 18
-   cards, 5 time slots) — a metric that's zero is left unhighlighted. */
 .feedback-stat-highlight {
     background: rgba(37, 99, 235, 0.25);
     color: var(--accent-text);
     padding: 1px 6px;
     border-radius: 6px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
-/* The one line that should stand out the most on the whole screen. */
 #feedback-personalized-line {
     font-size: 1.0625rem;
     font-weight: 700;
@@ -38,10 +54,9 @@
     color: var(--text-2);
 }
 
-/* Reaction row — square tiles (big emoji + small label) instead of four
-   stacked full-width rows, to save vertical space in an already-long modal. */
 #feedback-chip-row {
     display: flex;
+    flex-direction: row;
     gap: 6px;
 }
 
@@ -113,8 +128,8 @@
 
 #feedback-free-text {
     width: 100%;
-    background: var(--input-bg);
-    border: 1px solid var(--input-border);
+    background: rgba(128, 128, 128, 0.14);
+    border: 1px solid rgba(128, 128, 128, 0.55);
     border-radius: 6px;
     padding: 8px 10px;
     color: var(--text);
@@ -126,4 +141,13 @@
 
 #feedback-free-text:focus {
     border-color: #2563eb;
+}
+
+#feedback-free-text::placeholder {
+    color: rgba(128, 128, 128, 0.95);
+    font-style: normal;
+}
+
+#feedback-modal-overlay {
+    z-index: 1001;
 }
