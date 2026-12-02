@@ -224,34 +224,6 @@ const updatePhraseTtsFlag = async ({ id, variant, cached }) => {
     return idbPut('phrases', { ...existing, [column]: cached ? 'cached' : null });
 };
 
-// One-time repair for a bug (now fixed at the source in
-// transcriptsTab.js's finishRecordingIntoTranscript): recording into a
-// space other than the one whose own schedule was active at that moment
-// could tag the resulting phrase with a slot belonging to a DIFFERENT
-// space. getPhrases only ever looks up slot names/colors among the
-// phrase's own space, so a phrase like that silently failed to match any
-// slot filter — findable nowhere in its own space's Practice/Archive list.
-// Clears slot_id back to null (Unlabeled) wherever it points at a slot
-// outside the phrase's own space, which makes the phrase visible again.
-// Returns how many phrases were fixed.
-const fixCrossSpaceSlotAssignments = async () => {
-    const [phrases, slots] = await Promise.all([
-        idbGetAll('phrases'),
-        idbGetAll('slots')
-    ]);
-    const slotById = new Map(slots.map(s => [s.id, s]));
-    let fixedCount = 0;
-    for (const p of phrases) {
-        if (!p.slot_id) continue;
-        const slot = slotById.get(p.slot_id);
-        if (!slot || slot.space_id !== p.space_id) {
-            await idbPut('phrases', { ...p, slot_id: null });
-            fixedCount++;
-        }
-    }
-    return fixedCount;
-};
-
 // Flattens each phrase's slot_name/slot_color in, so callers can show a
 // card's color/label with no second lookup. Archived phrases are excluded —
 // they only surface again through the Archive (archive.js's getArchivedItems).
