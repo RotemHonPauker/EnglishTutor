@@ -139,14 +139,23 @@ const isCardOld = (card) => Date.now() - new Date(card.created_at).getTime() > C
 
 // --- Phrases ------------------------------------------------------------
 
+// When a space has exactly one (enabled) slot of its own, there's nothing
+// else to tell an untagged phrase apart from it — so it gets tagged to
+// that slot directly rather than left unlabeled.
+const defaultSlotIdForSpace = async (spaceId) => {
+    const slots = (await getSlots(spaceId)).filter(s => s.enabled !== false);
+    return slots.length === 1 ? slots[0].id : null;
+};
+
 const saveSentence = async ({ sourceText, variant1, variant2, spaceId, slotId }) => {
+    const resolvedSlotId = slotId || await defaultSlotIdForSpace(spaceId);
     const row = {
         id: newId(),
         source_text: sourceText,
         variant_1: variant1,
         variant_2: variant2,
         space_id: spaceId,
-        slot_id: slotId || null,
+        slot_id: resolvedSlotId || null,
         level: 1,
         last_practiced_at: null,
         starred: false,
@@ -631,6 +640,17 @@ const deleteSlot = async (id) => {
     const existing = await idbGet('slots', id);
     if (!existing) return null;
     await idbDelete('slots', id);
+
+    // Otherwise every phrase tagged to this slot would keep pointing at an
+    // id that no longer exists — invisible to the Practice tab's slot
+    // filter (it can never match a real slot or "Unlabeled" either), same
+    // failure as a cross-space slot_id. They become plain Unlabeled, same
+    // as any other untagged phrase — no auto-merge into a remaining slot.
+    const spacePhrases = await idbGetAllByIndex('phrases', 'space_id', existing.space_id);
+    for (const p of spacePhrases) {
+        if (p.slot_id === id) await idbPut('phrases', { ...p, slot_id: null });
+    }
+
     return existing;
 };
 

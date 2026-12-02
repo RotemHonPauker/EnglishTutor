@@ -451,8 +451,11 @@ async function deleteSlotFromModal() {
     if (!confirmed) return;
     try {
         await deleteSlot(id);
+        // Its phrases were just cleared to Unlabeled (deleteSlot) — refresh
+        // the Practice tab so that shows up there too.
         closeSlotModal();
         await loadSlotsScreen();
+        if (typeof loadTable === 'function') await loadTable();
         if (typeof syncSlotsToNotifyServer === 'function') syncSlotsToNotifyServer();
     } catch (err) {
         showSlotModalError('Failed to delete time slot.');
