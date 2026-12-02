@@ -269,11 +269,25 @@
     <div id="view-add" class="view">
         <div id="capture-section">
             <div id="capture-log"></div>
-            <div id="capture-input-area">
-                <div id="capture-editing-banner" style="display:none">
-                    <span class="capture-editing-text"></span>
-                    <button id="capture-editing-cancel-btn" onclick="cancelEditingPhrase()">✕ Cancel</button>
+
+            <!-- Shown instead of capture-log while editing a saved phrase
+                 with more than one sentence — styled to read as a sibling
+                 of the transcript-review wizard (transcripts.css). -->
+            <div id="capture-sentence-picker" style="display:none">
+                <div id="capture-sentence-picker-header">
+                    <span id="capture-sentence-picker-hint">Tap sentences to select</span>
+                    <div id="capture-sentence-picker-level-toggle">
+                        <button type="button" class="level-badge level-1 active" id="capture-sentence-picker-level-1-btn" onclick="setEditPickerLevel(1)">Level 1</button>
+                        <button type="button" class="level-badge level-2" id="capture-sentence-picker-level-2-btn" onclick="setEditPickerLevel(2)">Level 2</button>
+                    </div>
                 </div>
+                <div id="capture-sentence-picker-body">
+                    <div id="capture-sentence-picker-source" dir="auto"></div>
+                    <div id="capture-sentence-picker-translation" dir="auto"></div>
+                </div>
+            </div>
+
+            <div id="capture-input-area">
                 <div id="capture-text-row">
                     <div id="capture-content-area">
                         <textarea id="capture-text-input" dir="auto" rows="2"></textarea>
@@ -282,12 +296,21 @@
                         </div>
                     </div>
                     <div id="capture-text-footer">
-                        <div id="capture-mode-icons">
-                            <button class="capture-mode-icon-btn active" data-mode="type" title="Type a phrase" onclick="setAddInputMode('type', this)">⌨️</button>
-                            <button class="capture-mode-icon-btn" data-mode="dictionary" title="Look up a dictionary word" onclick="setAddInputMode('dictionary', this)">📖</button>
-                            <button class="capture-mode-icon-btn" data-mode="record" title="Upload a recording" onclick="setAddInputMode('record', this)">🎙️</button>
+                        <div id="capture-text-footer-normal" class="capture-text-footer-group">
+                            <div id="capture-mode-icons">
+                                <button class="capture-mode-icon-btn active" data-mode="type" title="Type a phrase" onclick="setAddInputMode('type', this)">⌨️</button>
+                                <button class="capture-mode-icon-btn" data-mode="dictionary" title="Look up a dictionary word" onclick="setAddInputMode('dictionary', this)">📖</button>
+                                <button class="capture-mode-icon-btn" data-mode="record" title="Upload a recording" onclick="setAddInputMode('record', this)">🎙️</button>
+                            </div>
+                            <div id="capture-text-footer-send-group">
+                                <button type="button" id="capture-cancel-btn" onclick="cancelAddTabInput()">Cancel</button>
+                                <button class="primary" id="capture-send-btn" title="Send" onclick="submitTypedPhrase()">➤</button>
+                            </div>
                         </div>
-                        <button class="primary" id="capture-send-btn" title="Send" onclick="submitTypedPhrase()">➤</button>
+                        <div id="capture-text-footer-picker" class="capture-text-footer-group" style="display:none">
+                            <button type="button" onclick="cancelAddTabInput()">Cancel</button>
+                            <button type="button" class="primary" id="capture-sentence-picker-confirm-btn" disabled onclick="confirmEditSentenceSelection()">Edit selected</button>
+                        </div>
                     </div>
                 </div>
                 <input type="file" id="recording-file-input" accept="audio/*,video/mp4,.mp4,.m4a,.aac,.wav,.mp3,.ogg" style="display:none" onchange="handleRecordingFileSelected(this)">

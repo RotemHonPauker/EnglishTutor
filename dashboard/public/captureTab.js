@@ -83,8 +83,7 @@ function enterCaptureTab(btnEl) {
 
 function resetCaptureLog() {
     captureLog.innerHTML = '';
-    editingPhraseId = null;
-    hideEditingBanner();
+    resetEditingUiState();
 
     const hasActiveSpace = typeof getActiveSpace === 'function' && !!getActiveSpace();
     applyNoSpaceUI(!hasActiveSpace);
@@ -365,44 +364,127 @@ function addCaptureMessage(text) {
 }
 
 // ===== Editing an existing phrase (✎ on a Practice card) =====
+// A multi-sentence phrase (e.g. from "Save all") gets a sentence picker
+// first — tap to select, live-previewed in the (disabled) textarea below,
+// then "Edit selected" hands that box over for free-typing. A single
+// sentence skips straight to the textarea.
 
 let editingPhraseId = null;
+let editPickerPhrase = null;
+let editPickerSentences = [];
+let editPickerSelected = new Set();
+let editPickerLevel = 1;
+
+// Best-effort re-split on punctuation — the original per-sentence
+// breakdown isn't kept once saved, so this won't always be exact.
+function splitIntoSentences(text) {
+    const matches = (text || '').match(/[^.!?]+[.!?]*/g) || [];
+    return matches.map(s => s.trim()).filter(Boolean);
+}
+
+function setCaptureFooterMode(mode) {
+    document.getElementById('capture-text-footer-normal').style.display = mode === 'normal' ? '' : 'none';
+    document.getElementById('capture-text-footer-picker').style.display = mode === 'picker' ? '' : 'none';
+}
 
 function startEditingPhrase(phrase) {
     navigateToTab('add');
     editingPhraseId = phrase.id;
     setAddInputMode('type');
 
-    captureTextInput.value = phrase.source_text || '';
+    const sentences = splitIntoSentences(phrase.source_text);
+    if (sentences.length > 1) {
+        startEditSentencePicker(phrase, sentences);
+    } else {
+        showEditTextarea(phrase.source_text || '');
+    }
+}
+
+function showEditTextarea(text) {
+    captureTextInput.disabled = false;
+    document.getElementById('capture-text-row').classList.remove('disabled');
+    captureTextInput.value = text;
     captureTextInput.style.height = 'auto';
     captureTextInput.style.height = captureTextInput.scrollHeight + 'px';
     captureTextInput.focus();
-
-    showEditingBanner(phrase);
 }
 
-function showEditingBanner(phrase) {
-    const banner = document.getElementById('capture-editing-banner');
-    if (!banner) return;
-    const text = (phrase.source_text || '').slice(0, 40);
-    const preview = phrase.source_text && phrase.source_text.length > 40 ? `${text}…` : text;
-    const label = banner.querySelector('.capture-editing-text');
-    if (label) label.textContent = preview ? `Editing: "${preview}"` : 'Editing phrase';
-    const cancelBtn = document.getElementById('capture-editing-cancel-btn');
-    if (cancelBtn) cancelBtn.onclick = cancelEditingPhrase;
-    banner.style.display = 'flex';
+function startEditSentencePicker(phrase, sentences) {
+    editPickerPhrase = phrase;
+    editPickerSentences = sentences;
+    editPickerSelected = new Set();
+    editPickerLevel = 1;
+
+    document.getElementById('capture-log').style.display = 'none';
+    document.getElementById('capture-sentence-picker').style.display = 'flex';
+    setCaptureFooterMode('picker');
+    captureTextInput.disabled = true;
+    document.getElementById('capture-text-row').classList.add('disabled');
+
+    renderEditSentencePicker();
 }
 
-function hideEditingBanner() {
-    const banner = document.getElementById('capture-editing-banner');
-    if (banner) banner.style.display = 'none';
+function setEditPickerLevel(level) {
+    editPickerLevel = level;
+    renderEditSentencePicker();
+}
+
+function renderEditSentencePicker() {
+    const sourceEl = document.getElementById('capture-sentence-picker-source');
+    sourceEl.innerHTML = editPickerSentences.map((sentence, i) => `<span class="edit-sentence-picker-item${editPickerSelected.has(i) ? ' selected' : ''}" onclick="toggleEditSentenceSelection(${i})">${escapeHtml(sentence)}</span>`).join(' ');
+
+    const translationEl = document.getElementById('capture-sentence-picker-translation');
+    translationEl.textContent = (editPickerLevel === 2 ? editPickerPhrase.variant_2 : editPickerPhrase.variant_1) || '';
+
+    document.getElementById('capture-sentence-picker-level-1-btn').classList.toggle('active', editPickerLevel === 1);
+    document.getElementById('capture-sentence-picker-level-2-btn').classList.toggle('active', editPickerLevel === 2);
+
+    const selectedText = editPickerSentences.filter((_, i) => editPickerSelected.has(i)).join(' ');
+    captureTextInput.value = selectedText;
+    captureTextInput.style.height = 'auto';
+    captureTextInput.style.height = captureTextInput.scrollHeight + 'px';
+
+    document.getElementById('capture-sentence-picker-confirm-btn').disabled = editPickerSelected.size === 0;
+}
+
+function toggleEditSentenceSelection(i) {
+    if (editPickerSelected.has(i)) editPickerSelected.delete(i);
+    else editPickerSelected.add(i);
+    renderEditSentencePicker();
+}
+
+function confirmEditSentenceSelection() {
+    document.getElementById('capture-sentence-picker').style.display = 'none';
+    document.getElementById('capture-log').style.display = '';
+    setCaptureFooterMode('normal');
+
+    showEditTextarea(captureTextInput.value);
+}
+
+// Resets editing/picker state without touching the typed text — used on
+// its own so re-entering the Add tab doesn't wipe an unsent draft.
+function resetEditingUiState() {
+    editingPhraseId = null;
+    editPickerPhrase = null;
+    editPickerSentences = [];
+    editPickerSelected = new Set();
+    document.getElementById('capture-sentence-picker').style.display = 'none';
+    document.getElementById('capture-log').style.display = '';
+    setCaptureFooterMode('normal');
+    captureTextInput.disabled = false;
+    document.getElementById('capture-text-row').classList.remove('disabled');
 }
 
 function cancelEditingPhrase() {
-    editingPhraseId = null;
-    hideEditingBanner();
+    resetEditingUiState();
     captureTextInput.value = '';
     captureTextInput.style.height = 'auto';
+}
+
+// Permanent Cancel button (and the picker's own) — drop everything, go to Practice.
+function cancelAddTabInput() {
+    cancelEditingPhrase();
+    navigateToTab('practice');
 }
 
 async function submitPhraseEdit(text) {
@@ -426,7 +508,6 @@ async function submitPhraseEdit(text) {
 
         addCaptureResult(phrase);
         editingPhraseId = null;
-        hideEditingBanner();
         loadTable();
     } catch (err) {
         addCaptureMessage(err.code === 'NO_API_KEY' ? 'No Gemini API key set yet.' : "Couldn't update that phrase — try again.");

@@ -42,29 +42,85 @@
     transition: opacity 0.15s;
 }
 
-#capture-editing-banner {
+/* ===== Edit-sentence picker — shown instead of capture-log when editing
+   a saved phrase with more than one sentence, so individual sentences can
+   be kept/dropped before free-typing the rest (captureTab.js). Styled as
+   a sibling of the transcript-review wizard (transcripts.css) — same
+   header/hint/level-toggle/source-card shape. ===== */
+
+#capture-sentence-picker {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-bottom: 1px solid var(--divider-soft);
+}
+
+#capture-sentence-picker-header {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    background: rgba(37, 99, 235, 0.12);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-    border-radius: 8px;
-    padding: 8px 12px;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--divider-soft);
+}
+
+#capture-sentence-picker-hint {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
     font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--accent-text);
 }
 
-#capture-editing-banner .capture-editing-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+#capture-sentence-picker-level-toggle {
+    display: flex;
+    gap: 6px;
 }
 
-#capture-editing-banner button {
-    flex-shrink: 0;
-    padding: 4px 8px;
-    font-size: 0.75rem;
+#capture-sentence-picker-level-toggle .level-badge {
+    opacity: 0.45;
+}
+
+#capture-sentence-picker-level-toggle .level-badge.active {
+    opacity: 1;
+}
+
+#capture-sentence-picker-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#capture-sentence-picker-source {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 10px;
+}
+
+.edit-sentence-picker-item {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 3px;
+    margin: -1px -3px;
+}
+
+.edit-sentence-picker-item.selected {
+    background: rgba(37, 99, 235, 0.25);
+}
+
+#capture-sentence-picker-translation {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-muted);
 }
 
 #capture-content-area.disabled {
@@ -90,11 +146,42 @@
 }
 
 #capture-text-footer {
+    padding: 0 10px 10px 14px;
+}
+
+/* One of these two is shown at a time (captureTab.js) — normal mode-icons
+   + Send, or Cancel + Edit selected while picking sentences to edit. */
+.capture-text-footer-group {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 0 10px 10px 14px;
+    width: 100%;
+}
+
+/* Grouped together at one edge (gap, not spread apart) — same shape as
+   .modal-footer's button pair, which is the pattern most of the app's
+   modals use. */
+#capture-text-footer-picker {
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#capture-sentence-picker-confirm-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#capture-text-footer-send-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#capture-cancel-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 0.8125rem;
 }
 
 #capture-send-btn {
@@ -166,6 +253,20 @@
     resize: none;
     text-align: start;
     font-family: inherit;
+}
+
+/* While the sentence picker above is live-feeding this box a preview of
+   the current selection, before it becomes the real editable textarea
+   (captureTab.js toggles this class alongside the textarea's disabled
+   attribute — the row, not the transparent textarea, carries the
+   background). */
+#capture-text-row.disabled {
+    background: rgba(128, 128, 128, 0.14);
+}
+
+#capture-text-input:disabled {
+    color: var(--text-muted);
+    cursor: default;
 }
 
 .recording-info-note {
