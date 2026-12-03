@@ -25,7 +25,9 @@
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 4px;
+    /* A few px of breathing room between the slot pills and the scrollbar
+       sitting right under them — it used to touch them. */
+    padding-bottom: 8px;
     scroll-snap-type: x proximity;
 }
 
@@ -102,6 +104,9 @@
 }
 
 #table-toolbar {
+    /* More breathing room above/below — it used to sit flush against the
+       slot scroll and the archive-sweep note right under it. */
+    margin: 18px 0;
     padding: 0 12px;
     display: flex;
     gap: 8px;
@@ -165,6 +170,13 @@
     font-size: 1rem;
     color: var(--text-muted);
     line-height: 1.4;
+}
+
+/* Expanded/collapsed by the 💡 icon (togglePhraseTips) — reuses
+   practice.css's .practice-tips-list/.practice-tips-empty, shown inline in
+   the card itself rather than in a separate modal. */
+.phrase-card-tips {
+    padding: 0 6px 8px;
 }
 
 .tts-btn {

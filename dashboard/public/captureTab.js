@@ -33,15 +33,18 @@ function applyAddInputModeUI(mode, btnEl) {
     const activeBtn = btnEl || document.querySelector(`#capture-mode-icons .capture-mode-icon-btn[data-mode="${mode}"]`);
     if (activeBtn) activeBtn.classList.add('active');
 
-    const recordButtons = document.getElementById('capture-record-buttons');
     const sendBtn = document.getElementById('capture-send-btn');
     const isRecord = mode === 'record';
 
     if (captureTextInput) captureTextInput.style.display = isRecord ? 'none' : '';
-    if (recordButtons) recordButtons.style.display = isRecord ? 'flex' : 'none';
     if (sendBtn) sendBtn.style.display = isRecord ? 'none' : '';
 
+    const textRow = document.getElementById('capture-text-row');
+    if (textRow) textRow.classList.toggle('disabled', isRecord);
+
     if (captureTextInput && !isRecord) {
+        captureTextInput.style.height = '';
+
         const space = typeof getActiveSpace === 'function' ? getActiveSpace() : null;
         const source = space?.source_language || 'the source language';
         const target = space?.target_language || 'the target language';
@@ -59,7 +62,10 @@ function applyAddInputModeUI(mode, btnEl) {
 function refreshCaptureLog(previousMode) {
     if (previousMode === addInputMode) return;
     if (addInputMode === 'record') {
-        captureLog.innerHTML = `<div class="recording-info-note">📁<br>Pick an audio file you already have — for recording live instead, use the red button at the bottom of the screen.<br>Recordings are limited to up to 7 minutes.<br>Once it's processed, you'll land straight on its transcript. Just select whichever lines you want to translate.</div>`;
+        captureLog.innerHTML = `<div class="recording-info-note">
+            <button id="record-upload-btn" class="record-lang-btn" onclick="startRecordingUpload()">📁 Upload a recording file</button>
+            <div>Pick an audio file you already have.<br>Recordings are limited to up to 7 minutes. Once it's processed, you'll land straight on its transcript — just select whichever lines you want to translate.</div>
+        </div>`;
     } else {
         captureLog.innerHTML = '';
     }
@@ -279,8 +285,8 @@ async function handleRecordingFileSelected(inputEl) {
     inputEl.value = '';
     if (!file) return;
 
-    const langBtns = document.querySelectorAll('#capture-record-buttons .record-lang-btn');
-    langBtns.forEach(b => b.disabled = true);
+    const uploadBtn = document.getElementById('record-upload-btn');
+    if (uploadBtn) uploadBtn.disabled = true;
 
     try {
         // Same cap the live recorder enforces (globalRecord.js's

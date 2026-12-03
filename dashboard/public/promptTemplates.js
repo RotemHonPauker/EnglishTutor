@@ -27,10 +27,11 @@ If any \${sourceLanguage} words are mixed in, translate just those words into \$
 Break "correctedSource" into its natural sentences or clauses (each at least a few words — fold a very short fragment into its neighbor rather than leaving it standing alone). For each one, give the exact portion of "variant1" that translates it, in "sentencePairs", in the same order — you are the one deciding where each sentence's translation actually falls in variant1, since that can differ from where \${sourceLanguage}'s own punctuation would suggest. Joining every "source" piece back together (with spaces) must reproduce "correctedSource" exactly, and likewise every "target1" piece must reproduce "variant1" exactly — never drop, add, merge in extra content, or reorder anything when building this breakdown. If the phrase is only one sentence, "sentencePairs" is just that one entry.
 
 ## Step 4: Language-learning tips
-For each entry in "sentencePairs", add a "tips" array of up to 3 short tips that help the learner produce correct, natural \${targetLanguage} for that sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate.
+For each entry in "sentencePairs", add a "tips" array of at most 1 short tip — the single most useful thing to flag about producing correct, natural \${targetLanguage} for THIS specific sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate.
 \${tipsStep}
-Keep each tip to one short, scannable sentence — aim for under 12 words, a quick note rather than a mini-explanation.
-Never comment on the content or meaning of the sentence itself, only on the language. Fewer than 3 is fine — don't pad for the sake of it, and a short or simple sentence may genuinely have nothing worth noting, in which case its "tips" array is empty.
+The tip must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
+Keep the tip to one short, scannable sentence — aim for under 12 words, a quick note rather than a mini-explanation.
+Never comment on the content or meaning of the sentence itself, only on the language.
 
 ## Phrase
 "\${phrase}"

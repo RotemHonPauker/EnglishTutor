@@ -80,8 +80,8 @@ function renderSpacePickerList() {
         <div class="space-picker-item ${s.id === activeSpaceId ? 'active' : ''}" onclick="requestSpaceSwitch('${s.id}')">
             <div class="space-picker-item-icons">
                 <button class="space-picker-icon-btn" onclick="event.stopPropagation(); showDeleteSpaceForm('${s.id}')" title="Delete">🗑️</button>
-                ${s.space_type === 'dictionary' ? '' : `<button class="space-picker-icon-btn" onclick="event.stopPropagation(); showEditSpaceForm('${s.id}')" title="Edit space">✏️</button>`}
                 <button class="space-picker-icon-btn" onclick="event.stopPropagation(); showMigrateSpaceForm('${s.id}')" title="Migrate into another space">⇄</button>
+                ${s.space_type === 'dictionary' ? '' : `<button class="space-picker-icon-btn" onclick="event.stopPropagation(); showEditSpaceForm('${s.id}')" title="Edit space">✏️</button>`}
             </div>
             <span class="space-picker-item-name${s.space_type === 'dictionary' ? ' space-picker-item-name--dictionary' : ''}">${escapeHtml(s.name)}</span>
         </div>
@@ -110,7 +110,7 @@ function showEditSpaceForm(id) {
         </div>
         <div class="space-create-field">
             <label class="space-create-label" for="edit-space-about-input">Describe this space</label>
-            <textarea id="edit-space-about-input" rows="3" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in...">${escapeHtml(space.about_this_space || '')}</textarea>
+            <textarea id="edit-space-about-input" rows="6" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in...">${escapeHtml(space.about_this_space || '')}</textarea>
         </div>
         <div class="space-create-field">
             <label class="space-create-label">Tip style</label>
@@ -284,7 +284,7 @@ function renderSpaceCreateForm() {
         </div>
         <div class="space-create-field" id="new-space-about-field">
             <label class="space-create-label" for="new-space-about-input">Describe this space</label>
-            <textarea id="new-space-about-input" rows="3" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in..."></textarea>
+            <textarea id="new-space-about-input" rows="6" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in..."></textarea>
         </div>
         <div class="space-create-field" id="new-space-tipfocus-field">
             <label class="space-create-label">Tip style</label>

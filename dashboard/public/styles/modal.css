@@ -231,16 +231,17 @@
     flex-shrink: 0;
 }
 
+/* Same size as table.css's .phrase-card-icons button. */
 .space-picker-icon-btn {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
     flex-shrink: 0;
     border: none;
     border-radius: 50%;
     background: var(--surface-3);
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 12px;
+    font-size: 15px;
     padding: 0;
     display: flex;
     align-items: center;

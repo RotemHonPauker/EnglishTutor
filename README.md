@@ -2,7 +2,7 @@
 
 **Capture the phrases you actually need. Express yourself naturally.**
 
-Fraza is built for learners who already have a basic grasp of a language, helping them overcome the hurdle of getting stuck on real-life phrasing. Record yourself living your day — a conversation with your kids, rehearsing for a work call — in sessions up to 15 minutes long. Each recording is transcribed right away, and AI makes it easy to pull out exactly the lines worth practicing and turn them into cards. Pick the tone and translation style per space — work, time with your kid, a trip — so each card matches where it was actually captured. Short, roughly five-minute practice sessions turn review into a daily habit, so your phrasing improves faster and you actually notice it.
+Fraza is built for learners who already have a basic grasp of a language, helping them overcome the hurdle of getting stuck on real-life phrasing. Record yourself living your day — a conversation with your kids, rehearsing for a work call — in sessions up to 7 minutes long. Each recording is transcribed right away, and AI makes it easy to pull out exactly the lines worth practicing and turn them into cards. Pick the tone and translation style per space — work, time with your kid, a trip — so each card matches where it was actually captured. Short, roughly five-minute practice sessions turn review into a daily habit, so your phrasing improves faster and you actually notice it.
 
 ---
 
@@ -83,7 +83,7 @@ You can also **⇄ migrate** one space into another — this moves its phrases a
 
 ### 🔴 Record
 
-A single red button sits in the middle of the bottom tab bar; tap it, pick which space the recording belongs to, then record straight from the microphone (Android/Chrome) for up to 15 minutes — tap again to stop.
+A single red button sits in the middle of the bottom tab bar; tap it, pick which space the recording belongs to, then record straight from the microphone (Android/Chrome) for up to 7 minutes — tap again to stop.
 
 On browsers without in-browser recording support (iOS Safari, mainly), this button is hidden, and the Add tab's own 🎙️ Record mode (below) — picking an existing recording file instead — is the way in.
 
@@ -112,7 +112,7 @@ A single text input, with three small icon buttons (**⌨️ 📖 🎙️**).
   - Doesn't require switching to a dictionary space at all — if more than one dictionary space exists, a quick picker asks which one first (if there's only one, it's used directly; if there are none yet, you're told to create one).
   - if what you typed doesn't match the selected icon (a single word while ⌨️ Type is active, or a full phrase while 📖 Dictionary is active), a quick prompt offers to send it the other way instead — catches the easy mistake of forgetting which mode is selected.
 - **🎙️ Record**:
-  - Swaps the text input out for a single "Choose a recording" button, opening the file picker — the fallback for browsers that can't record straight from the microphone (see 🔴 Record above for the always-available in-browser option).
+  - Swaps the text input out for a single **📁 Upload a recording file** button, opening the file picker — the fallback for browsers that can't record straight from the microphone (see 🔴 Record above for the always-available in-browser option). Recordings are limited to up to 7 minutes, same as in-browser recording.
   - Turns into the same blocked look as the global record button while a transcript is still waiting to be reviewed — tapping it goes straight to the review screen instead of picking a file.
 
 ### 🎯 Practice tab
@@ -129,7 +129,7 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - In a dictionary space (no slot concept at all), the whole strip is purely informational.
 - **Cards** have:
   - **Slot badge**: shows which time slot the card belongs to (or "Assign to slot" if it has none yet) — tap to reassign it.
-  - **💡**: view this card's saved tips on their own, without starting a practice session.
+  - **💡**: view this card's saved tips, one tip per sentence, tied to whichever tip style — Grammar/Vocabulary/Idioms — the space is set to draw on. A sentence with nothing essential to flag is simply left without one.
   - **⭐ Star**: marks a card as protected from the automatic Archive sweep below — tap again to unstar it.
   - **✏️**: edit a phrase's wording, re-translating it in place.
   - **⇄**: move this one card into another space — moving is always a single-card action, there's no bulk "move several at once".

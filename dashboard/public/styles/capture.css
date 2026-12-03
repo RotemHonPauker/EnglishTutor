@@ -182,18 +182,18 @@
     justify-content: center;
 }
 
-/* ===== Content area — swaps between the textarea and the record button;
-   the footer below it (icons + Send) never moves. ===== */
+/* ===== Content area — the textarea, hidden in record mode. Keeps a
+   min-height matching the textarea's own 2-row size so this box doesn't
+   collapse to just its footer row when the textarea is hidden. ===== */
 
-#capture-record-buttons {
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 14px 4px;
+#capture-content-area {
+    min-height: 58px;
 }
 
 .record-lang-btn {
     width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
     padding: 10px;
     font-size: 0.9375rem;
     line-height: 1;
@@ -259,8 +259,10 @@
 .recording-info-note {
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 14px;
     text-align: center;
     font-size: 1rem;
     line-height: 1.8;

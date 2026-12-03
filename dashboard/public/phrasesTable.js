@@ -49,7 +49,7 @@ function renderTable() {
                     <button title="Move to another space" onclick="openMovePhraseModalForPhrase('${p.id}')">⇄</button>
                     <button title="Edit phrase" onclick="editPhraseRow('${p.id}')">✏️</button>
                     <button class="phrase-star-btn${p.starred ? ' starred' : ''}" title="${p.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="togglePhraseStarred('${p.id}')">${p.starred ? '⭐' : '☆'}</button>
-                    <button title="Tips" onclick="showPhraseTips('${p.id}')">💡</button>
+                    <button title="Tips" onclick="togglePhraseTips('${p.id}')">💡</button>
                 </div>
                 <div class="phrase-card-badges">
                     <button class="slot-badge" style="${badgeStyle}" onclick="openSlotPicker('${p.id}')">${badgeLabel}</button>
@@ -59,9 +59,25 @@ function renderTable() {
                 <div class="phrase-source" dir="auto">${escapeHtml(p.source_text || '')}</div>
                 <div class="phrase-variant"><button class="tts-btn" title="Play" onclick="playPhraseAudio('${p.id}', this)">🔊</button> ${escapeHtml(p.variant_1 || '')}</div>
             </div>
+            <div class="phrase-card-tips" id="phrase-tips-${p.id}" style="display:none">${renderPhraseTipsHtml(p)}</div>
         </div>
     `;
     }).join('');
+}
+
+// Shown/hidden inline inside the card itself (used to be a separate modal —
+// a 💡 tap now just expands this block in place, no overlay).
+function renderPhraseTipsHtml(p) {
+    const tips = Array.isArray(p.tips) ? p.tips.filter(Boolean) : [];
+    return tips.length
+        ? `<ul class="practice-tips-list">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
+        : `<div class="practice-tips-empty">Nothing to flag on this one.</div>`;
+}
+
+function togglePhraseTips(id) {
+    const el = document.getElementById(`phrase-tips-${id}`);
+    if (!el) return;
+    el.style.display = el.style.display === 'none' ? '' : 'none';
 }
 
 // Shared with dictionary.js's playDictionaryAudio, so a word's audio and a
@@ -144,21 +160,6 @@ async function togglePhraseStarred(id) {
     } catch (err) {
         alert('Failed to update star');
     }
-}
-
-function showPhraseTips(id) {
-    const phrase = allPhrases.find(p => p.id === id);
-    if (!phrase) return;
-    const tips = Array.isArray(phrase.tips) ? phrase.tips.filter(Boolean) : [];
-    const body = document.getElementById('phrase-tips-modal-body');
-    body.innerHTML = tips.length
-        ? `<ul class="practice-tips-list">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
-        : `<div class="practice-tips-empty">No tips saved for this card.</div>`;
-    document.getElementById('phrase-tips-modal-overlay').style.display = 'flex';
-}
-
-function closePhraseTipsModal() {
-    document.getElementById('phrase-tips-modal-overlay').style.display = 'none';
 }
 
 function deletePhraseRow(id) {
