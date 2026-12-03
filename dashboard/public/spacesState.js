@@ -35,7 +35,6 @@ function renderSpaceHeader() {
     const active = getActiveSpace();
     label.textContent = active ? active.name : 'Select a space';
     label.style.fontStyle = (active && active.space_type === 'dictionary') ? 'italic' : 'normal';
-    if (typeof renderSpaceRulesForm === 'function') renderSpaceRulesForm();
 }
 
 // Reloads everything scoped to a space (phrase table, time slots), same as
@@ -81,7 +80,7 @@ function renderSpacePickerList() {
         <div class="space-picker-item ${s.id === activeSpaceId ? 'active' : ''}" onclick="requestSpaceSwitch('${s.id}')">
             <div class="space-picker-item-icons">
                 <button class="space-picker-icon-btn" onclick="event.stopPropagation(); showDeleteSpaceForm('${s.id}')" title="Delete">🗑️</button>
-                ${s.space_type === 'dictionary' ? '' : `<button class="space-picker-icon-btn" onclick="event.stopPropagation(); showRenameSpaceForm('${s.id}')" title="Rename">✏️</button>`}
+                ${s.space_type === 'dictionary' ? '' : `<button class="space-picker-icon-btn" onclick="event.stopPropagation(); showEditSpaceForm('${s.id}')" title="Edit space">✏️</button>`}
                 <button class="space-picker-icon-btn" onclick="event.stopPropagation(); showMigrateSpaceForm('${s.id}')" title="Migrate into another space">⇄</button>
             </div>
             <span class="space-picker-item-name${s.space_type === 'dictionary' ? ' space-picker-item-name--dictionary' : ''}">${escapeHtml(s.name)}</span>
@@ -89,36 +88,70 @@ function renderSpacePickerList() {
     `).join('');
 }
 
-function showRenameSpaceForm(id) {
+// Full edit form — name, about-this-space, tip style, tip notes. Only ever
+// reachable for a non-dictionary space (the ✏️ button is hidden for
+// dictionary spaces in renderSpacePickerList above), so no type branching
+// needed here.
+// Reuses the New Space modal shell (space-create-modal-overlay) rather than
+// inlining below the spaces list — editing used to append this form under
+// space-picker-list, so reaching it meant scrolling past the whole list.
+function showEditSpaceForm(id) {
     const space = spaces.find(s => s.id === id);
     if (!space) return;
-    const form = document.getElementById('space-picker-new-form');
+    const tipFocus = normalizeTipFocus(space.tip_focus);
+    closeSpacePicker();
+    const title = document.getElementById('space-create-modal-title');
+    if (title) title.textContent = 'Edit Space';
+    const form = document.getElementById('space-create-form');
     form.innerHTML = `
-        <input id="rename-space-name-input" type="text" value="${escapeHtml(space.name)}" autocomplete="off" />
+        <div class="space-create-field">
+            <label class="space-create-label" for="edit-space-name-input">Name</label>
+            <input id="edit-space-name-input" type="text" maxlength="18" value="${escapeHtml(space.name)}" autocomplete="off" />
+        </div>
+        <div class="space-create-field">
+            <label class="space-create-label" for="edit-space-about-input">Describe this space</label>
+            <textarea id="edit-space-about-input" rows="3" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in...">${escapeHtml(space.about_this_space || '')}</textarea>
+        </div>
+        <div class="space-create-field">
+            <label class="space-create-label">Tip style</label>
+            ${renderTipFocusCheckboxesHtml('edit-space-tipfocus', tipFocus)}
+        </div>
         <div class="form-buttons">
-            <button onclick="document.getElementById('space-picker-new-form').innerHTML = ''">Cancel</button>
-            <button class="primary" onclick="submitRenameSpace('${id}')">Save</button>
+            <button onclick="cancelEditSpace()">Cancel</button>
+            <button class="primary" onclick="submitEditSpace('${id}')">Save</button>
         </div>
     `;
+    document.getElementById('space-create-modal-overlay').style.display = 'flex';
 }
 
-async function submitRenameSpace(id) {
-    const name = document.getElementById('rename-space-name-input').value.trim();
+// Cancelling (or saving, below) returns to the spaces list, same as before —
+// editing is reached from there, so that's the natural place to land back on.
+function cancelEditSpace() {
+    document.getElementById('space-create-modal-overlay').style.display = 'none';
+    document.getElementById('space-create-form').innerHTML = '';
+    openSpacePicker();
+}
+
+async function submitEditSpace(id) {
+    const name = document.getElementById('edit-space-name-input').value.trim();
     if (!name) return;
+    const aboutThisSpace = document.getElementById('edit-space-about-input').value.trim();
+    const tipFocus = readTipFocusCheckboxes('edit-space-tipfocus');
 
     let updated;
     try {
-        updated = await updateSpace({ id, name });
+        updated = await updateSpace({ id, name, aboutThisSpace, tipFocus });
     } catch (err) {
-        alert(err.message || 'Failed to rename space');
+        alert(err.message || 'Failed to save space');
         return;
     }
 
     const idx = spaces.findIndex(s => s.id === id);
     if (idx !== -1) spaces[idx] = updated;
 
-    document.getElementById('space-picker-new-form').innerHTML = '';
-    renderSpacePickerList();
+    document.getElementById('space-create-modal-overlay').style.display = 'none';
+    document.getElementById('space-create-form').innerHTML = '';
+    openSpacePicker();
     renderSpaceHeader();
 }
 
@@ -180,18 +213,42 @@ async function submitDeleteSpace(id) {
     }
 }
 
-// Space type decides what the language fields mean: Progression is two
-// levels of one target language; Bridge adds a third, reference-only
-// language; Dictionary is a standalone word-lookup list.
+// Space type decides what the language fields mean: Phrases is full
+// sentences with a translation + tips; Dictionary is a standalone
+// word-lookup list.
 
 const SPACE_TYPE_DESCRIPTIONS = {
-    progression: 'Practice one language at two levels of fluency: simple and advanced. Good for steady, ongoing vocabulary building in a single target language.',
-    bridge: 'Translate into your target language, plus a separate reference language. Useful when you\'re starting a new language and want extra help from another one you know.',
-    dictionary: 'Look up individual words and save their definitions, synonyms, and an example sentence.'
+    progression: 'Practice sounding natural in the language through sequences of sentences, each paired with a translation and tips.',
+    dictionary: 'Look up individual words — definitions, synonyms, and an example sentence.'
 };
+
+// ===== Tip style — shared between the New Space form and Edit Space form =====
+
+const TIP_FOCUS_OPTIONS = [
+    { value: 'grammar', label: 'Grammar' },
+    { value: 'vocabulary', label: 'Vocabulary' },
+    { value: 'idioms', label: 'Idioms' }
+];
+
+function renderTipFocusCheckboxesHtml(idPrefix, selected) {
+    return `<div class="tip-focus-checkboxes">${TIP_FOCUS_OPTIONS.map(opt => `
+        <label class="tip-focus-checkbox">
+            <input type="checkbox" id="${idPrefix}-${opt.value}" value="${opt.value}" ${selected.includes(opt.value) ? 'checked' : ''} />
+            ${opt.label}
+        </label>
+    `).join('')}</div>`;
+}
+
+function readTipFocusCheckboxes(idPrefix) {
+    return TIP_FOCUS_OPTIONS
+        .filter(opt => document.getElementById(`${idPrefix}-${opt.value}`)?.checked)
+        .map(opt => opt.value);
+}
 
 function openSpaceCreateModal() {
     closeSpacePicker();
+    const title = document.getElementById('space-create-modal-title');
+    if (title) title.textContent = 'New Space';
     renderSpaceCreateForm();
     document.getElementById('space-create-modal-overlay').style.display = 'flex';
 }
@@ -205,29 +262,33 @@ function renderSpaceCreateForm() {
     const form = document.getElementById('space-create-form');
     form.innerHTML = `
         <div class="space-create-field">
-            <label class="space-create-label" for="new-space-type">Type</label>
-            <select id="new-space-type" onchange="onNewSpaceTypeChange()">
-                <option value="progression">Progression (Level 1 / Level 2)</option>
-                <option value="bridge">Bridge (with a reference language)</option>
-                <option value="dictionary">Dictionary</option>
-            </select>
+            <div class="mode-toggle" id="new-space-type-toggle">
+                <button type="button" class="mode-toggle-btn active" data-type="progression" onclick="selectNewSpaceType('progression')">Sentences</button>
+                <button type="button" class="mode-toggle-btn" data-type="dictionary" onclick="selectNewSpaceType('dictionary')">Dictionary</button>
+            </div>
             <div id="new-space-type-description" class="space-create-description"></div>
         </div>
-        <div class="space-create-field">
-            <label class="space-create-label" for="new-space-source-lang">Source language</label>
-            <select id="new-space-source-lang" onchange="onNewSpaceLanguageChange()">${languageOptionsHtml('Hebrew')}</select>
+        <div class="space-create-row">
+            <div class="space-create-field">
+                <label class="space-create-label" for="new-space-source-lang">Source language</label>
+                <select id="new-space-source-lang" onchange="onNewSpaceLanguageChange()">${languageOptionsHtml('Hebrew')}</select>
+            </div>
+            <div class="space-create-field">
+                <label class="space-create-label" for="new-space-target-lang">Target language</label>
+                <select id="new-space-target-lang" onchange="onNewSpaceLanguageChange()">${languageOptionsHtml('English')}</select>
+            </div>
         </div>
-        <div class="space-create-field">
-            <label class="space-create-label" for="new-space-target-lang">Target language</label>
-            <select id="new-space-target-lang" onchange="onNewSpaceLanguageChange()">${languageOptionsHtml('English')}</select>
-        </div>
-        <div class="space-create-field" id="new-space-bridge-field" style="display:none">
-            <label class="space-create-label" for="new-space-bridge-lang">Bridge language</label>
-            <select id="new-space-bridge-lang">${languageOptionsHtml('English')}</select>
-        </div>
-        <div class="space-create-field">
+        <div class="space-create-field" id="new-space-name-field">
             <label class="space-create-label" for="new-space-name-input">Name</label>
-            <input id="new-space-name-input" type="text" placeholder="Space name" autocomplete="off" />
+            <input id="new-space-name-input" type="text" maxlength="18" placeholder="Space name" autocomplete="off" />
+        </div>
+        <div class="space-create-field" id="new-space-about-field">
+            <label class="space-create-label" for="new-space-about-input">Describe this space</label>
+            <textarea id="new-space-about-input" rows="3" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in..."></textarea>
+        </div>
+        <div class="space-create-field" id="new-space-tipfocus-field">
+            <label class="space-create-label">Tip style</label>
+            ${renderTipFocusCheckboxesHtml('new-space-tipfocus', DEFAULT_TIP_FOCUS)}
         </div>
         <div class="form-buttons">
             <button onclick="closeSpaceCreateModal()">Cancel</button>
@@ -237,18 +298,34 @@ function renderSpaceCreateForm() {
     updateSpaceTypeDescription();
 }
 
+function getNewSpaceType() {
+    return document.querySelector('#new-space-type-toggle .mode-toggle-btn.active')?.dataset.type || 'progression';
+}
+
+function selectNewSpaceType(type) {
+    document.querySelectorAll('#new-space-type-toggle .mode-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+    });
+    onNewSpaceTypeChange();
+}
+
 function updateSpaceTypeDescription() {
-    const type = document.getElementById('new-space-type')?.value;
     const el = document.getElementById('new-space-type-description');
-    if (el) el.textContent = SPACE_TYPE_DESCRIPTIONS[type] || '';
+    if (el) el.textContent = SPACE_TYPE_DESCRIPTIONS[getNewSpaceType()] || '';
 }
 
 function onNewSpaceTypeChange() {
-    const type = document.getElementById('new-space-type').value;
-    const bridgeField = document.getElementById('new-space-bridge-field');
-    if (bridgeField) bridgeField.style.display = type === 'bridge' ? '' : 'none';
     updateSpaceTypeDescription();
     updateSuggestedSpaceName();
+    const isDictionary = getNewSpaceType() === 'dictionary';
+    const nameField = document.getElementById('new-space-name-field');
+    const aboutField = document.getElementById('new-space-about-field');
+    const tipField = document.getElementById('new-space-tipfocus-field');
+    // Dictionary's name is auto-generated and locked (updateSuggestedSpaceName)
+    // — nothing to show or edit here, so hide the field entirely.
+    if (nameField) nameField.style.display = isDictionary ? 'none' : '';
+    if (aboutField) aboutField.style.display = isDictionary ? 'none' : '';
+    if (tipField) tipField.style.display = isDictionary ? 'none' : '';
 }
 
 function onNewSpaceLanguageChange() {
@@ -258,7 +335,7 @@ function onNewSpaceLanguageChange() {
 // A dictionary space's name is locked to "Dictionary (XX→YY)" so it can't
 // drift out of sync with the selected languages.
 function updateSuggestedSpaceName() {
-    const type = document.getElementById('new-space-type')?.value;
+    const type = getNewSpaceType();
     const nameInput = document.getElementById('new-space-name-input');
     if (!nameInput) return;
     if (type === 'dictionary') {
@@ -275,14 +352,16 @@ function updateSuggestedSpaceName() {
 async function submitNewSpace() {
     const name = document.getElementById('new-space-name-input').value.trim();
     if (!name) return;
-    const spaceType = document.getElementById('new-space-type').value;
+    const spaceType = getNewSpaceType();
     const sourceLanguage = document.getElementById('new-space-source-lang').value;
     const targetLanguage = document.getElementById('new-space-target-lang').value;
-    const bridgeLanguage = spaceType === 'bridge' ? document.getElementById('new-space-bridge-lang').value : undefined;
+    const isDictionary = spaceType === 'dictionary';
+    const aboutThisSpace = isDictionary ? null : document.getElementById('new-space-about-input').value.trim();
+    const tipFocus = isDictionary ? null : readTipFocusCheckboxes('new-space-tipfocus');
 
     let space;
     try {
-        space = await createSpace({ name, spaceType, sourceLanguage, targetLanguage, bridgeLanguage });
+        space = await createSpace({ name, spaceType, sourceLanguage, targetLanguage, aboutThisSpace, tipFocus });
     } catch (err) {
         alert(err.message || 'Failed to create space');
         return;
@@ -291,6 +370,40 @@ async function submitNewSpace() {
     spaces.push(space);
     closeSpaceCreateModal();
     await setActiveSpace(space.id);
+}
+
+// ===== Tab/space navigation (no more unsaved-field guard — all setup
+// editing now happens inside modals, which already block interaction with
+// the rest of the app until closed) =====
+
+function requestTabSwitch(view, btnEl) {
+    const alreadyThere = document.querySelector('.view.active')?.id === `view-${view}`;
+    if (alreadyThere) return;
+    navigateToTab(view, btnEl);
+}
+
+function requestOpenSpacePicker() {
+    openSpacePicker();
+}
+
+function requestSpaceSwitch(id) {
+    if (id === activeSpaceId) {
+        closeSpacePicker();
+        return;
+    }
+    setActiveSpace(id);
+}
+
+function navigateToTab(view, btnEl) {
+    if (view === 'add') {
+        enterCaptureTab(btnEl);
+    } else if (view === 'practice') {
+        enterPracticeTab(btnEl);
+    } else if (view === 'schedule') {
+        enterScheduleTab(btnEl);
+    } else {
+        showView(view, btnEl);
+    }
 }
 
 // ===== Space migration =====
@@ -307,8 +420,7 @@ function showMigrateSpaceForm(id) {
         s.id !== id &&
         s.space_type === source.space_type &&
         s.source_language === source.source_language &&
-        s.target_language === source.target_language &&
-        (source.space_type !== 'bridge' || s.bridge_language === source.bridge_language)
+        s.target_language === source.target_language
     );
     const form = document.getElementById('space-picker-new-form');
 

@@ -1,8 +1,8 @@
 // ttsStorage.js — on-device cache for generated phrase/word audio. Gemini
 // TTS output never leaves this device: the WAV Blob goes into this
-// browser's own IndexedDB (keyed by phraseId+variant) and plays back from
-// an object URL. A phrase played from a different device just regenerates
-// its own local copy.
+// browser's own IndexedDB (keyed by phraseId, or an entry's own id for a
+// dictionary word) and plays back from an object URL. A phrase played from
+// a different device just regenerates its own local copy.
 
 // Prefixed TTS_ (not DB_NAME/etc.) — these are classic-script top-level
 // consts sharing a global scope with localDb.js's own DB_NAME/DB_VERSION;
@@ -11,7 +11,7 @@ const TTS_DB_NAME = 'fraza-tts-cache';
 const TTS_DB_VERSION = 1;
 const TTS_STORE_NAME = 'audio';
 
-// variant is 1 or 2 for a phrase's two translated versions, or the literal
+// variant is 1 for a phrase's (single) translated version, or the literal
 // string 'word' for a dictionary entry.
 function ttsKey(phraseId, variant) {
     return `${phraseId}-v${variant}`;
@@ -63,25 +63,24 @@ async function deleteTtsBlob(phraseId, variant) {
 
 async function deleteTtsBlobsForPhrase(phraseId) {
     await deleteTtsBlob(phraseId, 1);
-    await deleteTtsBlob(phraseId, 2);
 }
 
 // Generates (and caches) the audio with Gemini TTS the first time only.
-// `phrase` must have id, variant_1, variant_2.
-async function getOrCreatePhraseAudioUrl(phrase, variant) {
-    const cached = await getTtsBlob(phrase.id, variant);
+// `phrase` must have id, variant_1.
+async function getOrCreatePhraseAudioUrl(phrase) {
+    const cached = await getTtsBlob(phrase.id, 1);
     if (cached) {
         return URL.createObjectURL(cached);
     }
 
-    const text = variant === 1 ? phrase.variant_1 : phrase.variant_2;
+    const text = phrase.variant_1;
     if (!text) {
-        throw new Error('This variant has no text yet');
+        throw new Error('This phrase has no translation text yet');
     }
 
     const blob = await generateSpeechBlob(text);
-    await saveTtsBlob(phrase.id, variant, blob);
-    await updatePhraseTtsFlag({ id: phrase.id, variant, cached: true });
+    await saveTtsBlob(phrase.id, 1, blob);
+    await updatePhraseTtsFlag({ id: phrase.id, cached: true });
 
     return URL.createObjectURL(blob);
 }

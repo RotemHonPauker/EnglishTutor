@@ -1,9 +1,16 @@
-// celebration.js — the "well done" animation played whenever today's goal
-// (7 minutes recorded, or 7 cards practiced) is met. Checked at the two
-// natural finish lines: finishing a transcript review (transcriptsTab.js's
-// finishReview) and truly completing a practice session (practiceSession.js's
-// finishPracticeSession — not the X/early-close path).
-// Needs localDb.js (localDateString, getDailyStats) loaded first.
+// celebration.js — the "well done" animation played every time today's
+// running total crosses another multiple of 7 (7 minutes recorded, or 7
+// cards practiced) — not just once the goal is first met. Checked at the
+// two natural finish lines: finishing a transcript review (transcriptsTab.js's
+// finishReview) and closing the practice modal (practiceSession.js's
+// closePracticeSession — the single close path now, so this also runs on
+// the header ✕/early-close, not just a session's own Done screen). Either
+// of those can run several times after the same tier was already
+// celebrated (e.g. closing early mid-session without practicing a new
+// multiple of 7), so localDb.js's daily_stats row tracks which tier was
+// last celebrated, and this only fires again once a new one is crossed.
+// Needs localDb.js (localDateString, getDailyStats, markDailyGoalCelebrated)
+// loaded first.
 
 const DAILY_GOAL_MINUTES = 7;
 const DAILY_GOAL_CARDS = 7;
@@ -13,8 +20,17 @@ async function checkAndCelebrateDailyGoal() {
     const today = localDateString();
     const stats = (await getDailyStats([today]))[today];
     if (!stats) return;
-    if (stats.recorded_minutes >= DAILY_GOAL_MINUTES || stats.cards_practiced >= DAILY_GOAL_CARDS) {
+
+    const cardsTier = Math.floor((stats.cards_practiced || 0) / DAILY_GOAL_CARDS);
+    const minutesTier = Math.floor((stats.recorded_minutes || 0) / DAILY_GOAL_MINUTES);
+    const celebratedCardsTier = stats.celebrated_cards_tier || 0;
+    const celebratedMinutesTier = stats.celebrated_minutes_tier || 0;
+
+    if (cardsTier > celebratedCardsTier || minutesTier > celebratedMinutesTier) {
         playDailyGoalCelebration();
+        if (typeof markDailyGoalCelebrated === 'function') {
+            await markDailyGoalCelebrated(today, Math.max(cardsTier, celebratedCardsTier), Math.max(minutesTier, celebratedMinutesTier));
+        }
     }
 }
 

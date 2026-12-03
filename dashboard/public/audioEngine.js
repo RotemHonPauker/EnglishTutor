@@ -22,12 +22,6 @@ const processRecording = (function () {
             : '';
     }
 
-    function buildAudioRecordingSection(spaceFields) {
-        return spaceFields.audioRecordingNotes
-            ? `## Notes On This Space's Recordings\n${spaceFields.audioRecordingNotes}\n`
-            : '';
-    }
-
     return async function processRecording({ audioBase64, mimeType, spaceId }) {
         if (estimateBytesFromBase64(audioBase64) > INLINE_SIZE_LIMIT_BYTES) {
             throw new Error('Recording is too large (over ~30 minutes). Please use a shorter recording for now.');
@@ -38,8 +32,7 @@ const processRecording = (function () {
         const promptText = AUDIO_PROMPT_TEMPLATE
             .replace(/\$\{sourceLanguage\}/g, spaceFields.sourceLanguage)
             .replace(/\$\{targetLanguage\}/g, spaceFields.targetLanguage)
-            .replace('${spaceRulesSection}', buildSpaceRulesSection(spaceFields))
-            .replace('${audioRecordingSection}', buildAudioRecordingSection(spaceFields));
+            .replace('${spaceRulesSection}', buildSpaceRulesSection(spaceFields));
 
         const audioPart = {
             inlineData: {

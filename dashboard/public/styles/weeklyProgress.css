@@ -1,6 +1,6 @@
 /* weeklyProgress.css — the 7-day habit row (weeklyProgress.js), above the
    Practice tab's slots scroll. Fill opacity reuses the accent blue
-   (#2563eb), same spirit as table.css's .level-badge. */
+   (#2563eb), same spirit as the slot-badge in table.css. */
 
 /* Same gap as everywhere else on this screen (#view-practice/#table-area,
    table.css) — the legend and the row it describes aren't a special case,

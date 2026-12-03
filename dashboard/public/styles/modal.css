@@ -41,6 +41,33 @@
     border-color: var(--chip-selected);
 }
 
+/* ===== Answer-tab pills — compact two-way switcher (Tips/Translation in
+   practice, Translation/Tips in transcript review). Deliberately a small
+   solid-blue pill pair, matching the old Level 1/Level 2 card-translation
+   toggle (same idea, same color, just two tab labels instead of two levels)
+   rather than a full-width segmented bar like .mode-toggle. */
+.answer-tab-pills {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.answer-tab-pill {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background: rgba(37, 99, 235, 0.3);
+    color: var(--accent-text);
+}
+
+.answer-tab-pill.active {
+    background: rgba(37, 99, 235, 0.85);
+    color: #fff;
+}
+
 .tag-chip.none {
     background: var(--surface-2);
     color: var(--text-muted);
@@ -89,7 +116,7 @@
 #slot-picker-modal-overlay,
 #space-picker-modal-overlay,
 #space-create-modal-overlay,
-#unsaved-rules-modal-overlay,
+#phrase-tips-modal-overlay,
 #move-phrase-modal-overlay,
 #mode-mismatch-modal-overlay,
 #weekend-days-modal-overlay,
@@ -256,7 +283,7 @@
     border-color: #2563eb;
 }
 
-/* ===== Space create modal (own modal, separate from the picker) ===== */
+/* ===== Space create / edit modal (own modal, separate from the picker) ===== */
 
 .space-create-field {
     display: flex;
@@ -267,6 +294,58 @@
 
 .space-create-field:last-of-type {
     margin-bottom: 10px;
+}
+
+/* Source/target language side by side instead of stacked. */
+.space-create-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.space-create-row .space-create-field {
+    flex: 1;
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+/* Type toggle sits right under the modal title — same look as the app-wide
+   .mode-toggle, just flush with the field's own spacing. */
+#new-space-type-toggle {
+    padding: 0;
+}
+
+.space-create-field textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 1rem;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    width: 100%;
+}
+
+.space-create-field textarea:focus {
+    border-color: #2563eb;
+}
+
+/* Tip style — a few checkboxes, not a toggle (any combination is valid). */
+.tip-focus-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.tip-focus-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9375rem;
+    color: var(--text);
+    cursor: pointer;
 }
 
 .space-create-label {

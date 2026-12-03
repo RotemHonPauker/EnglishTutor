@@ -1,21 +1,24 @@
 // transcriptsTab.js — the transcript-review "wizard". A transcript only
 // exists in a "pending" state, deleted the moment it's dealt with. Splits
-// the cached translation (localDb.js) into ~4-sentence chunks to tap-select
-// into cards. No tab-bar button of its own — reached via app.js's onload,
-// the global record button (globalRecord.js), or the Add tab's record icon
+// the cached translation (localDb.js) into ~2-sentence chunks to tap-select
+// — a chunk you keep in full still goes through translationEngine.js's
+// groupPairsIntoCards at save time, which splits it further into two
+// single-sentence cards if together they'd run long (practice no longer
+// re-splits a card, so this is the only place that cap is enforced). No
+// tab-bar button of its own — reached via app.js's onload, the global
+// record button (globalRecord.js), or the Add tab's record icon
 // (captureTab.js). Also exports convertTranscriptToCardsVerbatim, the
 // legacy migration's (app.js) shortcut.
 // Needs localDb.js, spacesState.js, slots.js (findActiveSlotNow),
 // translationEngine.js and practiceSession.js (buildPhraseSentencePairs)
 // loaded first.
 
-const REVIEW_CHUNK_SIZE = 4;
+const REVIEW_CHUNK_SIZE = 2;
 
 let reviewTranscript = null;
-let reviewChunks = []; // array of arrays of {source, target1, target2} pairs
+let reviewChunks = []; // array of arrays of {source, target1, tips} pairs
 let reviewChunkIndex = 0;
 let reviewSelected = new Set();
-let reviewLevel = 1;
 let reviewLoadToken = 0; // guards against a stale translation landing late
 
 // Leaves the transcript pending and goes back to Practice — no save, no discard.
@@ -64,6 +67,14 @@ async function renderTranscriptsTab() {
 // Practice tab's weekly row (localDb.js's addRecordedMinutes) — pass null
 // when the recording's length couldn't be determined.
 async function finishRecordingIntoTranscript(spaceId, transcriptText, durationMinutes) {
+    // findActiveSlotNow() looks across every space, not just the one being
+    // recorded into — if you pick a space that isn't the one its own
+    // schedule says is active right now, the "active" slot it finds
+    // belongs to a DIFFERENT space than spaceId. Attaching that slot_id
+    // anyway would tag the resulting phrase with a slot it doesn't
+    // actually belong to, which then makes the phrase impossible to find
+    // (it can never match the space's own slot filter). Only use the
+    // slot if it's actually one of this space's own.
     const activeSlot = typeof findActiveSlotNow === 'function' ? await findActiveSlotNow() : null;
     const slotId = (activeSlot && activeSlot.space_id === spaceId) ? activeSlot.id : null;
     await createTranscript({ spaceId, content: transcriptText, slotId });
@@ -99,31 +110,33 @@ async function translateTranscriptContent(transcript) {
     return {
         correctedSource: result.correctedSource,
         variant1: result.variant1,
-        variant2: result.variant2,
         sentencePairs: result.sentencePairs || []
     };
 }
 
-// Prefers Gemini's own sentencePairs alignment; falls back to
-// practiceSession.js's index-based pairing for translations cached before
-// sentencePairs existed, or a response that omits it.
+// Prefers Gemini's own sentencePairs alignment (tips included); falls back
+// to practiceSession.js's index-based pairing for translations cached
+// before sentencePairs existed, or a response that omits it — that fallback
+// carries no tips, since there's no AI-generated breakdown to pull them from.
 function pairsFromTranslation(translation) {
     if (translation.sentencePairs && translation.sentencePairs.length) {
-        return translation.sentencePairs.map(p => ({ source: p.source, target1: p.target1, target2: p.target2 }));
+        return translation.sentencePairs.map(p => ({ source: p.source, target1: p.target1, tips: Array.isArray(p.tips) ? p.tips : [] }));
     }
     return buildPhraseSentencePairs({
         source_text: translation.correctedSource,
-        variant_1: translation.variant1,
-        variant_2: translation.variant2
+        variant_1: translation.variant1
     });
 }
 
+// A chunk kept in full (up to REVIEW_CHUNK_SIZE sentences) can still become
+// more than one card — groupPairsIntoCards (translationEngine.js) splits it
+// further if it would otherwise run long.
 async function saveChunkAsVerbatimCard(transcript, pairs) {
     if (!pairs.length) return;
-    const sourceText = pairs.map(p => p.source).join(' ');
-    const variant1 = pairs.map(p => p.target1).join(' ');
-    const variant2 = pairs.map(p => p.target2).join(' ');
-    await saveSentence({ sourceText, variant1, variant2, spaceId: transcript.space_id, slotId: transcript.slot_id });
+    for (const group of groupPairsIntoCards(pairs)) {
+        const { sourceText, variant1, tips } = cardFieldsFromPairGroup(group);
+        await saveSentence({ sourceText, variant1, tips, spaceId: transcript.space_id, slotId: transcript.slot_id });
+    }
 }
 
 async function convertTranscriptToCardsVerbatim(transcript) {
@@ -143,7 +156,6 @@ function renderReviewIdle() {
     reviewLoadToken++; // orphan any translation still in flight
 
     document.getElementById('transcript-review-progress').textContent = '';
-    document.getElementById('transcript-review-level-toggle').style.display = 'none';
     document.getElementById('transcript-review-footer').style.display = 'none';
     const hint = document.getElementById('transcript-review-hint');
     if (hint) hint.style.display = 'none';
@@ -160,9 +172,7 @@ async function renderTranscriptReviewScreen(transcript) {
     // Resumes where a previous visit left off (persisted by advanceReviewChunk).
     reviewChunkIndex = transcript.reviewed_chunk_count || 0;
     reviewSelected = new Set();
-    reviewLevel = 1;
 
-    document.getElementById('transcript-review-level-toggle').style.display = '';
     document.getElementById('transcript-review-footer').style.display = '';
     const hint = document.getElementById('transcript-review-hint');
     if (hint) hint.style.display = '';
@@ -246,7 +256,6 @@ function renderReviewChunk() {
     }
 
     progress.textContent = `${reviewChunkIndex + 1} / ${total}`;
-    updateReviewLevelToggleUI();
 
     reviewSelected = new Set();
     renderReviewSentences(reviewChunks[reviewChunkIndex]);
@@ -254,20 +263,74 @@ function renderReviewChunk() {
 }
 
 // Two flowing paragraphs (source, then translation) — each sentence an
-// inline span sharing its index across both, so tapping either highlights both.
+// inline span sharing its index across both, so tapping either highlights
+// both — plus the tips this chunk would save with, so they're visible
+// before committing rather than only later in practice.
+// Translation/Tips are two tabs (modal.css's .answer-tab-pills, shared with
+// practiceSession.js's practice answer toggle) — Translation shown first
+// here (opposite of practice's Tips-first default), since confirming the
+// translation is the point of review. Tapping a source sentence highlights
+// it everywhere its data-idx shows up — including its own tip(s) in the
+// Tips tab, via the same generic updateReviewSelectionUI sweep — rather
+// than filtering either tab down to just the tapped sentences; what
+// actually gets saved on Save/Save all is unaffected by any of this, see
+// saveReviewChunkAsCard below.
 function renderReviewSentences(pairs) {
     const body = document.getElementById('transcript-review-body');
     const sourceHtml = pairs.map((pair, i) =>
         `<span class="review-sentence-source" data-idx="${i}" onclick="toggleReviewSentenceSelection(${i})">${escapeHtml(pair.source)}</span>`
     ).join(' ');
-    const translationHtml = pairs.map((pair, i) => {
-        const translation = reviewLevel === 2 ? pair.target2 : pair.target1;
-        return `<span class="review-sentence-translation" data-idx="${i}" onclick="toggleReviewSentenceSelection(${i})">${escapeHtml(translation || '')}</span>`;
-    }).join(' ');
     body.innerHTML = `
         <div class="review-text" dir="auto">${sourceHtml}</div>
-        <div class="review-text review-translation">${translationHtml}</div>
+        <div class="answer-tab-pills" id="review-answer-toggle">
+            <button type="button" class="answer-tab-pill active" data-tab="translation" onclick="selectReviewAnswerTab('translation')">Translation</button>
+            <button type="button" class="answer-tab-pill" data-tab="tips" onclick="selectReviewAnswerTab('tips')">💡 Tips</button>
+        </div>
+        <div id="review-answer-tab-translation" class="review-text review-translation"></div>
+        <div id="review-answer-tab-tips" class="review-tips" style="display:none"></div>
     `;
+    renderReviewTranslationTab(pairs);
+    renderReviewTipsTab(pairs);
+}
+
+function renderReviewTranslationTab(pairs) {
+    const el = document.getElementById('review-answer-tab-translation');
+    if (!el) return;
+    el.innerHTML = pairs.map((pair, i) =>
+        `<span class="review-sentence-translation" data-idx="${i}" onclick="toggleReviewSentenceSelection(${i})">${escapeHtml(pair.target1 || '')}</span>`
+    ).join(' ');
+}
+
+// Shows every tip for the chunk (capped at 3, matching collectTipsFromSentencePairs'
+// own cap, so review never shows more tips than the saved card will carry),
+// each tagged with the sentence it belongs to so selection highlighting reaches it.
+function renderReviewTipsTab(pairs) {
+    const el = document.getElementById('review-answer-tab-tips');
+    if (!el) return;
+    const tips = [];
+    outer:
+    for (let i = 0; i < pairs.length; i++) {
+        for (const tip of pairs[i].tips || []) {
+            if (tips.length >= 3) break outer;
+            if (tip) tips.push({ text: tip, idx: i });
+        }
+    }
+    el.innerHTML = `
+        <div class="review-tips-label">💡 Tips</div>
+        ${tips.length
+            ? `<ul class="practice-tips-list">${tips.map(t => `<li data-idx="${t.idx}">${escapeHtml(t.text)}</li>`).join('')}</ul>`
+            : `<div class="practice-tips-empty">Nothing to flag on this one.</div>`}
+    `;
+}
+
+function selectReviewAnswerTab(tab) {
+    document.querySelectorAll('#review-answer-toggle .answer-tab-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    const translationEl = document.getElementById('review-answer-tab-translation');
+    const tipsEl = document.getElementById('review-answer-tab-tips');
+    if (translationEl) translationEl.style.display = tab === 'translation' ? '' : 'none';
+    if (tipsEl) tipsEl.style.display = tab === 'tips' ? '' : 'none';
 }
 
 function toggleReviewSentenceSelection(i) {
@@ -275,27 +338,14 @@ function toggleReviewSentenceSelection(i) {
     updateReviewSelectionUI();
 }
 
+// One generic sweep highlights every element tagged with this sentence's
+// index — the source span, its translation span, and any of its own tips —
+// whichever tab happens to be visible right now.
 function updateReviewSelectionUI() {
     const body = document.getElementById('transcript-review-body');
     body.querySelectorAll('[data-idx]').forEach(el => {
         el.classList.toggle('selected', reviewSelected.has(Number(el.dataset.idx)));
     });
-}
-
-function setReviewLevel(level) {
-    reviewLevel = level === 2 ? 2 : 1;
-    updateReviewLevelToggleUI();
-    if (reviewChunks[reviewChunkIndex]) {
-        renderReviewSentences(reviewChunks[reviewChunkIndex]);
-        updateReviewSelectionUI();
-    }
-}
-
-function updateReviewLevelToggleUI() {
-    const l1 = document.getElementById('transcript-review-level-1-btn');
-    const l2 = document.getElementById('transcript-review-level-2-btn');
-    if (l1) l1.classList.toggle('active', reviewLevel === 1);
-    if (l2) l2.classList.toggle('active', reviewLevel === 2);
 }
 
 // Saves whatever's tapped-selected, or the whole chunk if nothing's tapped.

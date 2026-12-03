@@ -12,11 +12,11 @@ Look at the phrase itself and decide which of these two cases it is — do not r
 
 If it is in \${sourceLanguage}:
 Silently correct any errors, preserving the original meaning exactly, and put the corrected text in "correctedSource".
-Then translate it into \${targetLanguage} for "variant1" and "variant2" below.
+Then translate it into \${targetLanguage} for "variant1" below.
 
 If it is already in \${targetLanguage}, or a mix of \${targetLanguage} and \${sourceLanguage} (e.g. a \${targetLanguage} sentence with a word or two in \${sourceLanguage} where the writer didn't know the \${targetLanguage} word):
 Put the input as-is, with only obvious typos fixed, into "correctedSource" — do not translate it there.
-Then produce two corrected, natural \${targetLanguage} versions of it for "variant1" and "variant2" below, fixing grammar and phrasing while preserving the original meaning and intent.
+Then produce one corrected, natural \${targetLanguage} version of it for "variant1" below, fixing grammar and phrasing while preserving the original meaning and intent.
 If any \${sourceLanguage} words are mixed in, translate just those words into \${targetLanguage} as part of the correction.
 
 ## Step 2: Translate
@@ -24,26 +24,28 @@ If any \${sourceLanguage} words are mixed in, translate just those words into \$
 \${spaceRulesSection}
 
 ## Step 3: Align sentence-by-sentence
-Break "correctedSource" into its natural sentences or clauses (each at least a few words — fold a very short fragment into its neighbor rather than leaving it standing alone). For each one, give the exact portion of "variant1" and the exact portion of "variant2" that translates it, in "sentencePairs", in the same order — you are the one deciding where each sentence's translation actually falls in variant1/variant2, since that can differ from where \${sourceLanguage}'s own punctuation would suggest. Joining every "source" piece back together (with spaces) must reproduce "correctedSource" exactly, and likewise every "target1"/"target2" piece must reproduce "variant1"/"variant2" exactly — never drop, add, merge in extra content, or reorder anything when building this breakdown. If the phrase is only one sentence, "sentencePairs" is just that one entry.
+Break "correctedSource" into its natural sentences or clauses (each at least a few words — fold a very short fragment into its neighbor rather than leaving it standing alone). For each one, give the exact portion of "variant1" that translates it, in "sentencePairs", in the same order — you are the one deciding where each sentence's translation actually falls in variant1, since that can differ from where \${sourceLanguage}'s own punctuation would suggest. Joining every "source" piece back together (with spaces) must reproduce "correctedSource" exactly, and likewise every "target1" piece must reproduce "variant1" exactly — never drop, add, merge in extra content, or reorder anything when building this breakdown. If the phrase is only one sentence, "sentencePairs" is just that one entry.
+
+## Step 4: Language-learning tips
+For each entry in "sentencePairs", add a "tips" array of up to 3 short tips that help the learner produce correct, natural \${targetLanguage} for that sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate.
+\${tipsStep}
+Keep each tip to one short, scannable sentence — aim for under 12 words, a quick note rather than a mini-explanation.
+Never comment on the content or meaning of the sentence itself, only on the language. Fewer than 3 is fine — don't pad for the sake of it, and a short or simple sentence may genuinely have nothing worth noting, in which case its "tips" array is empty.
 
 ## Phrase
 "\${phrase}"
 
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:
-{"correctedSource": "...", "variant1": "...", "variant2": "...", "sentencePairs": [{"source": "...", "target1": "...", "target2": "..."}]}`;
+{"correctedSource": "...", "variant1": "...", "sentencePairs": [{"source": "...", "target1": "...", "tips": ["...", "..."]}]}`;
 
-const VARIANT_GUIDANCE_TEMPLATE = `Translate into two natural \${targetLanguage} variants that convey the same meaning but differ slightly in character. Guidance on how each variant should specifically sound is provided below, if this space has defined any.
+const TRANSLATION_GUIDANCE_TEMPLATE = `Translate into a single natural \${targetLanguage} version that conveys the same meaning.
 
 ## General Rules
-* Do not use dashes anywhere in the translated variants.
-* Where possible use different vocabulary from variant 1 — avoid repeating the same key words across both variants. Never let this come at the cost of sounding like real, natural \${targetLanguage} that people actually use day to day — if a different word would feel over-literary, unnatural or stilted, keep the shared word instead.
-
-## Level Progression
-These two variants are shown to the learner as "Level 1" and "Level 2" — a small step up in fluency, not just an alternate phrasing. Variant 2 should feel like a natural next step from Variant 1: slightly more advanced, native-sounding, or idiomatic vocabulary/phrasing, while remaining just as understandable and no longer than Variant 1. Both must stay fully natural — Level 2 is a step toward native-like phrasing, not a display of obscure vocabulary.
+* Do not use dashes anywhere in the translation.
 
 ## Register
-Even when this space's own guidance below asks for a formal or elevated register, both variants must still sound like \${targetLanguage} spoken naturally between people in everyday life — never literary, bookish or written-only phrasing — unless that guidance explicitly asks for literary language.`;
+Even when this space's own guidance below asks for a formal or elevated register, the translation must still sound like \${targetLanguage} spoken naturally between people in everyday life — never literary, bookish or written-only phrasing — unless that guidance explicitly asks for literary language.`;
 
 const DICTIONARY_PROMPT_TEMPLATE = `## Role
 You are a precise \${sourceLanguage}-\${targetLanguage} dictionary.
@@ -85,8 +87,6 @@ You will receive an audio recording.
 Transcribe the audio exactly as spoken, focusing on the primary/main speaker — do not translate anything, and do not correct grammar or phrasing (that happens in a later step, not here).
 The only two languages that will ever be spoken are \${sourceLanguage} and \${targetLanguage} — everything is one of these two, or a mix of the two (e.g. a sentence mostly in one with a word or two from the other mixed in, where the speaker reached for a word they didn't know in their main language). Never transcribe anything as, or assume, any other language.
 Treat other voices or background sound as context, not something to transcribe verbatim.
-
-\${audioRecordingSection}
 
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:
@@ -140,3 +140,35 @@ Leave out any sentence you wouldn't suggest at either level — don't list it at
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:
 {"suggestions": [{"index": 0, "level": 1}, {"index": 3, "level": 2}]}`;
+
+// Used by sessionReportEngine.js's generateSessionReport, once a practice
+// session ends. \${correctionsBlock} is a list of every attempt that needed
+// a correction this session (not every attempt — attempts entirely in
+// \${sourceLanguage}, with nothing of the learner's own to polish, are left
+// out before this prompt is even built). \${tipsFocusStep} mirrors
+// translationEngine.js's buildTipsStep, so the conclusions respect the same
+// per-space focus as the tips do.
+const SESSION_REPORT_PROMPT_TEMPLATE = `## Input
+A learner of \${targetLanguage} (native \${sourceLanguage} speaker) just finished a practice session. For each sentence they were asked to say, here's their own attempt and the corrected version:
+
+\${correctionsBlock}
+
+## Task
+Look across all of these together for real, recurring patterns — not a running list of every individual fix. Produce up to 2 "conclusions" about this session, each one of:
+- A grammar conclusion: one grammar point that actually came up more than once, or that matters enough to flag from a single occurrence, described in one short, plain sentence.
+- A vocabulary conclusion: up to 2 words or short phrases that the attempts show the learner doesn't have yet — because they said it in \${sourceLanguage}, or used a wrong/awkward word for it — each with the correct \${targetLanguage} word or phrase and a short note on when to use it.
+- An idioms conclusion: up to 2 cases where a native speaker would reach for a set idiom instead of what the learner actually said — each with that idiom and a short note on when it fits.
+
+Keep every "text" and "note" to one short, scannable clause — aim for under 12 words, a quick reminder rather than a mini-explanation.
+
+\${tipsFocusStep}
+
+A session with nothing worth noting is a fine outcome — don't invent a conclusion to fill a slot. Return fewer than 2, or an empty list, rather than something thin or repetitive.
+
+## Output
+Respond ONLY with valid JSON, no other text, in this exact format:
+{"conclusions": [
+  {"type": "grammar", "text": "..."},
+  {"type": "vocabulary", "items": [{"term": "...", "note": "..."}]},
+  {"type": "idioms", "items": [{"term": "...", "note": "..."}]}
+]}`;

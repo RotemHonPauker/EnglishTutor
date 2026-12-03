@@ -11,6 +11,7 @@ let allPhrases = [];
 async function loadTable() {
     // Cross-space (not scoped to the active space), so it renders either way.
     if (typeof renderWeeklyProgressRow === 'function') await renderWeeklyProgressRow();
+    if (typeof updateTakeawaysBadge === 'function') await updateTakeawaysBadge();
 
     if (typeof isDictionarySpace === 'function' && isDictionarySpace()) {
         if (typeof loadDictionaryEntries === 'function') await loadDictionaryEntries(activeSpaceId);
@@ -33,42 +34,30 @@ function renderTable() {
         .filter(phraseMatchesSlotFilter)
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-    // Bridge spaces show actual language codes on the level badge (variant_2
-    // is a different language there, not a step up); other types keep
-    // "Level 1"/"Level 2".
-    const activeSpace = typeof getActiveSpace === 'function' ? getActiveSpace() : null;
-    const isBridge = activeSpace?.space_type === 'bridge';
-    const targetCode = isBridge && typeof codeForLanguage === 'function' ? codeForLanguage(activeSpace.target_language) : null;
-    const bridgeCode = isBridge && typeof codeForLanguage === 'function' ? codeForLanguage(activeSpace.bridge_language) : null;
-
     tableBody.innerHTML = sorted.map(p => {
         const slotColor = p.slot_color || null;
         const cardStyle = slotColor ? `border-color:${slotColor};` : '';
         const contrastColor = slotColor ? getContrastColor(slotColor) : null;
         const badgeStyle = slotColor ? `background:${slotColor}; color:${contrastColor};` : '';
         const badgeLabel = p.slot_name ? escapeHtml(p.slot_name) : 'Assign to slot';
-        const level = p.level === 2 ? 2 : 1;
-        const displayedVariant = level === 2 ? p.variant_2 : p.variant_1;
-        const levelBadgeLabel = isBridge ? (level === 2 ? bridgeCode : targetCode) : `Level ${level}`;
-        const levelBadgeTitle = isBridge ? 'Tap to switch language' : 'Tap to switch level';
         const cardClasses = ['phrase-card', slotColor ? 'has-color' : ''].filter(Boolean).join(' ');
         return `
         <div class="${cardClasses}" style="${cardStyle}">
             <div class="phrase-card-header">
                 <div class="phrase-card-icons">
-                    <button class="phrase-star-btn${p.starred ? ' starred' : ''}" title="${p.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="togglePhraseStarred('${p.id}')">${p.starred ? '⭐' : '☆'}</button>
                     <button title="Delete phrase" onclick="deletePhraseRow('${p.id}')">🗑️</button>
-                    <button title="Edit phrase" onclick="editPhraseRow('${p.id}')">✏️</button>
                     <button title="Move to another space" onclick="openMovePhraseModalForPhrase('${p.id}')">⇄</button>
+                    <button title="Edit phrase" onclick="editPhraseRow('${p.id}')">✏️</button>
+                    <button class="phrase-star-btn${p.starred ? ' starred' : ''}" title="${p.starred ? 'Starred — protected from auto-archiving' : 'Star — protect from auto-archiving'}" onclick="togglePhraseStarred('${p.id}')">${p.starred ? '⭐' : '☆'}</button>
+                    <button title="Tips" onclick="showPhraseTips('${p.id}')">💡</button>
                 </div>
                 <div class="phrase-card-badges">
-                    <button class="level-badge level-${level}" style="${badgeStyle}" title="${levelBadgeTitle}" onclick="toggleLevel('${p.id}')">${levelBadgeLabel}</button>
                     <button class="slot-badge" style="${badgeStyle}" onclick="openSlotPicker('${p.id}')">${badgeLabel}</button>
                 </div>
             </div>
             <div class="phrase-card-main">
                 <div class="phrase-source" dir="auto">${escapeHtml(p.source_text || '')}</div>
-                <div class="phrase-variant"><button class="tts-btn" title="Play" onclick="playPhraseAudio('${p.id}', ${level}, this)">🔊</button> ${escapeHtml(displayedVariant || '')}</div>
+                <div class="phrase-variant"><button class="tts-btn" title="Play" onclick="playPhraseAudio('${p.id}', this)">🔊</button> ${escapeHtml(p.variant_1 || '')}</div>
             </div>
         </div>
     `;
@@ -107,8 +96,8 @@ function startPlayback(url, btnEl) {
 
 // getOrCreatePhraseAudioUrl (ttsStorage.js) checks this device's own
 // IndexedDB cache first, and only calls Gemini TTS the first time a given
-// phrase+variant is played on this device.
-async function playPhraseAudio(phraseId, variant, btnEl) {
+// phrase is played on this device.
+async function playPhraseAudio(phraseId, btnEl) {
     if (currentlyPlayingBtn === btnEl && currentlyPlayingAudio) {
         stopCurrentAudio();
         return;
@@ -122,7 +111,7 @@ async function playPhraseAudio(phraseId, variant, btnEl) {
     btnEl.disabled = true;
     btnEl.textContent = '⏳';
     try {
-        const url = await getOrCreatePhraseAudioUrl(phrase, variant);
+        const url = await getOrCreatePhraseAudioUrl(phrase);
         btnEl.disabled = false;
         btnEl.textContent = originalContent;
         startPlayback(url, btnEl);
@@ -155,6 +144,21 @@ async function togglePhraseStarred(id) {
     } catch (err) {
         alert('Failed to update star');
     }
+}
+
+function showPhraseTips(id) {
+    const phrase = allPhrases.find(p => p.id === id);
+    if (!phrase) return;
+    const tips = Array.isArray(phrase.tips) ? phrase.tips.filter(Boolean) : [];
+    const body = document.getElementById('phrase-tips-modal-body');
+    body.innerHTML = tips.length
+        ? `<ul class="practice-tips-list">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
+        : `<div class="practice-tips-empty">No tips saved for this card.</div>`;
+    document.getElementById('phrase-tips-modal-overlay').style.display = 'flex';
+}
+
+function closePhraseTipsModal() {
+    document.getElementById('phrase-tips-modal-overlay').style.display = 'none';
 }
 
 function deletePhraseRow(id) {
@@ -200,24 +204,6 @@ async function updatePhraseSlotAssignment(id, slotId) {
         await loadTable();
     } catch (err) {
         alert('Failed to update time slot');
-    }
-}
-
-async function toggleLevel(id) {
-    const phrase = allPhrases.find(p => p.id === id);
-    if (!phrase) return;
-    const wasLevel = phrase.level === 2 ? 2 : 1;
-    const nextLevel = wasLevel === 1 ? 2 : 1;
-    phrase.level = nextLevel;
-    renderTable();
-    try {
-        const updated = await updatePhraseLevel({ id, level: nextLevel });
-        phrase.level = updated.level;
-        renderTable();
-    } catch (err) {
-        phrase.level = wasLevel;
-        renderTable();
-        alert('Failed to update level');
     }
 }
 

@@ -75,11 +75,9 @@ Takes about 2 minutes, start to finish — just a key and a link.
 
 The app always shows exactly one active space, named in the header at the top of every tab. Tap the name to switch to another space, or create a new one. Creating a space asks for:
 
-- **Type**:
-  - **Progression** — practice one language at two levels of fluency, simple and advanced. Good for steady, ongoing vocabulary building in a single target language.
-  - **Bridge** — translate into your target language, plus a separate reference language. Useful when you're starting a new language and want extra help from another one you already know.
-  - **📖 Dictionary** — a standalone word-lookup list: look up individual words and save their definitions, synonyms, and an example sentence. Has no time slots or Setup tab of its own — just word lookups and practice.
-- **Source/target language** (plus a **bridge language** for Bridge spaces), each chosen from a fixed list so every language's name and code stay consistent everywhere.
+- **Type** — **Sentences** (practice full sentences, each paired with a translation and tips) or **📖 Dictionary** (look up individual words and save their definitions, synonyms, and an example sentence).
+- **Source/target language**, each chosen from a fixed list so every language's name and code stay consistent everywhere.
+- For a Sentences space only — a **name**; a free-text **description** of the space (who's speaking, common topics, terminology, and what style/register the translation should sound in — becomes part of the AI prompt that shapes this space's translation and tips); and a **tip style** (which of Grammar / Vocabulary / Idioms its tips should draw on).
 
 You can also **⇄ migrate** one space into another — this moves its phrases and transcripts into the target space.
 
@@ -92,6 +90,7 @@ On browsers without in-browser recording support (iOS Safari, mainly), this butt
 Either way, as soon as a recording finishes processing, the app jumps straight to the **transcript review** screen with that fresh transcript already open, ready to pick lines out of. Only one transcript can be pending review at a time — while one's waiting, the record button turns blue with a document icon instead of the usual red mic, and tapping it (or the Add tab's own record icon) takes you straight back to the review screen instead of starting a new recording.
 
 - **Tap a sentence** to select it — a bold hint in the header row ("Tap sentences to select") calls this out.
+- **Translation / 💡 Tips toggle** shows the chunk's translation (shown first) or its AI-generated tips — tapping a sentence highlights it in both, along with whichever tip belongs to it.
 - **Save** turns the current chunk into one phrase card — just the sentences you tapped, or the whole chunk as shown if you haven't tapped anything.
 - **Discard** drops the current chunk with no card, and moves to the next one.
 - **Not now** leaves the transcript pending and takes you back to Practice — come back to it any time via the blocked record button.
@@ -129,23 +128,25 @@ Your full phrase list as cards — in a dictionary space, each card is a looked-
   - A slot that doesn't apply today (its Weekend/Weekday mode doesn't match today — see Schedule tab below) is hidden from the strip by default, to keep it from being confused with today's real schedule. A **"Show other days »"** link appears at the end of the strip whenever any of your slots are hidden this way; tap it to reveal them too so you can still tap one to filter/practice its phrases, even on a day it doesn't normally apply. A slot you've turned off, though, is never shown here — with or without that toggle on.
   - In a dictionary space (no slot concept at all), the whole strip is purely informational.
 - **Cards** have:
-  - **Level / language code badge**: toggles which translation is shown — "Level 1"/"Level 2" in a progression space, or the actual language code (e.g. "EN"/"CS") in a bridge space, since there variant 2 is a different language, not a more advanced version of variant 1.
   - **Slot badge**: shows which time slot the card belongs to (or "Assign to slot" if it has none yet) — tap to reassign it.
+  - **💡**: view this card's saved tips on their own, without starting a practice session.
   - **⭐ Star**: marks a card as protected from the automatic Archive sweep below — tap again to unstar it.
   - **✏️**: edit a phrase's wording, re-translating it in place.
   - **⇄**: move this one card into another space — moving is always a single-card action, there's no bulk "move several at once".
   - **🗑️**: delete, with a confirm — immediate and permanent, unlike the automatic Archive below.
   - **🔊**: hear the shown variant spoken aloud — generated once on first play and cached on this device from then on.
-- **📦 Archive** — a cross-space archive for old, forgotten cards, opened via the box icon next to 🎯 Practice:
-  - A card (phrase or dictionary entry) a month old and not starred is swept into the Archive automatically the next time the app opens — nothing is ever deleted outright by this, and nothing you delete yourself (the 🗑️ icon, or Delete at the end of a practice drill) ever passes through it.
-  - Each archived item shows how long it's been there ("Today" / "Yesterday" / "N days ago") and a **Restore** button — restoring one un-archives it and stars it automatically, so it isn't swept right back in.
-  - Anything left in the Archive for a week is deleted for good, checked the same way (next app open) — or clear it all at once with **"Empty archive"**.
 - **🎯 Practice** — a short, self-graded practice session, the actual daily-review habit loop:
-  - Tap it and a session starts right away — a random sample from the whole space, no picker in the way. A small **🕐** button next to it opens a secondary scope instead: pick one or more time slots to practice just the phrases captured during them.
+  - Tap it and a session starts right away — a random sample from the whole space, no picker in the way.
   - Sessions are kept short — up to 7 cards, around 5 minutes — prioritizing whatever you haven't practiced in a while.
-  - Each unit shows the phrase's source-language sentence and lets you try saying/typing your own attempt (never saved anywhere, not even temporarily). Tapping **Check my answer** reveals, if you made an attempt, an AI-polished version of what you actually said — the closest correct wording to your own attempt, with anything the AI changed or added highlighted — plus the card's own saved translation underneath.
+  - Each unit shows the phrase's source-language sentence and lets you try saying/typing your own attempt (never saved anywhere, not even temporarily). Tapping **Check my answer** reveals, if you made an attempt, an AI-polished version of what you actually said — the closest correct wording to your own attempt, with anything the AI changed or added highlighted — plus a **💡 Tips / Translation** toggle for the card itself, Tips shown first.
   - A phrase recorded as several sentences back-to-back is drilled one sentence at a time; on the very last sentence (or a dictionary word's own single unit) you choose **Continue** (keep it — just marks it as recently practiced, so future sessions prioritize other things) or **Delete** (it's solid enough that there's no reason to keep seeing it).
   - In a dictionary space, practice skips straight to a session over the whole space.
+  - Hitting 7 cards or 7 minutes in a single day plays a small celebration — it plays again each time you cross another multiple of 7, not just the first time you reach it.
+- **📜 Takeaways** — a cross-space collection of the insights gathered from your last 3 practice sessions. At the end of any session with at least one polish correction, up to 2 short AI-written conclusions (grammar, vocabulary, or idioms) are added.
+- **📦 Archive** — a cross-space archive for old, forgotten cards:
+  - A card (phrase or dictionary entry) a month old and not starred is swept into the Archive automatically the next time the app opens. Something you delete yourself (the 🗑️ icon, or Delete at the end of a practice drill) never passes through it.
+  - Each archived item shows how long it's been there and a **Restore** button — restoring one un-archives it and stars it automatically, so it isn't swept right back in.
+  - Anything left in the Archive for a week is deleted for good, checked the same way (next app open) — or clear it all at once with **"Empty archive"**.
 
 ### 📅 Schedule tab
 
@@ -163,11 +164,7 @@ Not shown at all for a dictionary space.
 - **Appearance** — switch between **🌙 Dark** (default) and **☀️ Light** mode.
 - **Backup** — export or import all your data. See [💾 Backup](#-backup) below.
 - **Invite a friend** — copies a ready-to-send message with the app's link to your clipboard, to paste into WhatsApp or wherever, so you don't have to type it out each time.
-- **📬 Send feedback** — a quick in-app form (how you feel about the app, a few relevant chips, and free text) that's turned into a ready-to-send email, already filled in with a short summary of your own usage so there's nothing left to type but the actual feedback. Also pops up as a small, dismissible nudge shortly after you hit the daily goal (see Schedule tab below) — at most once in your first week with the app, then at most once every two weeks after that.
-- **Translation & Transcription Guidelines** — this is where you help sharpen the translations: each field you fill in becomes part of the AI prompt that shapes this space's transcription and translation. Four fields, each opening one at a time with its own Save/Cancel and a "Copy from..." option to pull that field's content from another space:
-  - **About this space** — who's speaking, common topics, and terminology particular to this space, so translations sound like they belong in it.
-  - **Level 1 / Level 2** (labeled with the actual target/bridge language names in a Bridge space) — how each level should sound: Level 1 sets the baseline phrasing, Level 2 a step up in fluency from it. In a Bridge space, the second field shapes how that reference-language translation should sound so that it actually helps you learn the target language.
-  - **Audio Recording** — anything that helps transcribe this space's recordings accurately: background noise to expect, long silences, or other quirks particular to how you record.
+- **📬 Send feedback** — a quick in-app form (how you feel about the app, a few relevant chips, and free text) that's turned into a ready-to-send email, already filled in with a short summary of your own usage so there's nothing left to type but the actual feedback. Also pops up as a small, dismissible nudge shortly after you hit the daily goal (see 🎯 Practice tab above) — at most once in your first week with the app, then at most once every two weeks after that.
 
 ---
 

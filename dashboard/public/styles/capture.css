@@ -46,7 +46,7 @@
    a saved phrase with more than one sentence, so individual sentences can
    be kept/dropped before free-typing the rest (captureTab.js). Styled as
    a sibling of the transcript-review wizard (transcripts.css) — same
-   header/hint/level-toggle/source-card shape. ===== */
+   header/hint/source-card shape. ===== */
 
 #capture-sentence-picker {
     flex: 1;
@@ -73,19 +73,6 @@
     font-size: 0.8125rem;
     font-weight: 700;
     color: var(--accent-text);
-}
-
-#capture-sentence-picker-level-toggle {
-    display: flex;
-    gap: 6px;
-}
-
-#capture-sentence-picker-level-toggle .level-badge {
-    opacity: 0.45;
-}
-
-#capture-sentence-picker-level-toggle .level-badge.active {
-    opacity: 1;
 }
 
 #capture-sentence-picker-body {

@@ -16,28 +16,29 @@ const translatePhrase = (function () {
             : '';
     }
 
-    // progression: both variants are the target language, variant2 a step
-    // up in fluency. bridge: variant1 is the target language, variant2 is
-    // a third, reference-only language.
     function buildTranslationStep(spaceFields) {
-        if (spaceFields.spaceType === 'bridge') {
-            let section = `Produce two translations of the corrected text:\n- "variant1": a natural translation into ${spaceFields.targetLanguage}.\n- "variant2": a natural translation into ${spaceFields.bridgeLanguage}, included purely as a reference/comparison language. It is a separate language, not a more advanced or different version of ${spaceFields.targetLanguage} — translate independently into it.\nDo not use dashes in either translation.`;
-            if (spaceFields.variant1Notes) section += `\n\n${spaceFields.targetLanguage} notes: ${spaceFields.variant1Notes}`;
-            if (spaceFields.variant2Notes) section += `\n\n${spaceFields.bridgeLanguage} notes: ${spaceFields.variant2Notes}`;
-            return section;
-        }
-
-        const resolvedGuidance = VARIANT_GUIDANCE_TEMPLATE.replace(/\$\{targetLanguage\}/g, spaceFields.targetLanguage);
-        if (!spaceFields.variant1Notes && !spaceFields.variant2Notes) {
-            return resolvedGuidance;
-        }
-        let section = `${resolvedGuidance}\n\n## This Space's Level Guidance\n`;
-        if (spaceFields.variant1Notes) section += `Level 1: ${spaceFields.variant1Notes}\n`;
-        if (spaceFields.variant2Notes) section += `Level 2: ${spaceFields.variant2Notes}\n`;
-        return section;
+        return TRANSLATION_GUIDANCE_TEMPLATE.replace(/\$\{targetLanguage\}/g, spaceFields.targetLanguage);
     }
 
-    // Returns { correctedSource, variant1, variant2, sentencePairs, slotId }.
+    // tipFocus is an array, any subset of these three keys (localDb.js's
+    // getSpaceRuleFields defaults to all three). Each one carries its own
+    // concrete definition rather than just a bare category name, so Gemini
+    // gets the same clarity either way — just scoped to what's selected.
+    const TIP_FOCUS_DEFINITIONS = {
+        vocabulary: 'a richer or more precise synonym for a word',
+        grammar: 'a grammar point worth noticing',
+        idioms: 'a common idiom a native speaker would actually reach for'
+    };
+
+    function buildTipsStep(spaceFields) {
+        const focuses = Array.isArray(spaceFields.tipFocus) && spaceFields.tipFocus.length
+            ? spaceFields.tipFocus
+            : Object.keys(TIP_FOCUS_DEFINITIONS);
+        const definitions = focuses.map(f => TIP_FOCUS_DEFINITIONS[f]).filter(Boolean);
+        return `Each tip should be one of: ${definitions.join('; ')}.`;
+    }
+
+    // Returns { correctedSource, variant1, sentencePairs, slotId }.
     return async function translatePhrase(sourceText, spaceId) {
         const spaceFields = await getSpaceRuleFields(spaceId);
 
@@ -52,6 +53,7 @@ const translatePhrase = (function () {
             .replace(/\$\{targetLanguage\}/g, spaceFields.targetLanguage)
             .replace('${translationStep}', buildTranslationStep(spaceFields))
             .replace('${spaceRulesSection}', buildSpaceRulesSection(spaceFields))
+            .replace('${tipsStep}', buildTipsStep(spaceFields))
             .replace('${phrase}', sourceText);
 
         const response = await geminiGenerateContent({
@@ -66,10 +68,69 @@ const translatePhrase = (function () {
         return {
             correctedSource: result.correctedSource,
             variant1: result.variant1,
-            variant2: result.variant2,
-            // Gemini's own alignment (promptTemplates.js's Step 3).
+            // Gemini's own alignment (promptTemplates.js's Step 3), each pair
+            // carrying its own up-to-3 language-learning tips (Step 4).
             sentencePairs: Array.isArray(result.sentencePairs) ? result.sentencePairs : [],
             slotId
         };
     };
 })();
+
+// Pools a card's up-to-3 tips from the sentence pairs that make it up — a
+// single-sentence phrase just gets that one sentence's own tips, a
+// multi-sentence card (e.g. a saved transcript chunk) gets the first ones
+// found across its sentences, capped at 3 total rather than per sentence.
+function collectTipsFromSentencePairs(pairs) {
+    const tips = [];
+    for (const pair of pairs || []) {
+        for (const tip of pair.tips || []) {
+            if (tips.length >= 3) return tips;
+            if (tip) tips.push(tip);
+        }
+    }
+    return tips;
+}
+
+// ===== Grouping sentence pairs into cards (shared by captureTab.js's direct
+// capture and transcriptsTab.js's chunk saving) =====
+//
+// Practice no longer re-splits a card into per-sentence steps (see
+// practiceSession.js) — a card's pooled tips need to describe exactly what's
+// shown, in full, in one practice step. So the cap has to be enforced here,
+// at save time, instead: at most 2 sentences per card, and even a pair of
+// sentences gets split into two single-sentence cards if together they'd run
+// long. Word count is counted on the source text — close enough between
+// Hebrew and English for this purpose, unlike character count.
+
+const MAX_SENTENCES_PER_CARD = 2;
+const MAX_WORDS_PER_CARD = 20;
+
+function countSourceWords(text) {
+    return (text || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+// pairs: array of {source, target1, tips}. Returns an array of groups, each
+// group itself an array of 1-2 pairs — one group per resulting card.
+function groupPairsIntoCards(pairs) {
+    const groups = [];
+    for (let i = 0; i < pairs.length; i += MAX_SENTENCES_PER_CARD) {
+        const group = pairs.slice(i, i + MAX_SENTENCES_PER_CARD);
+        const combinedWords = countSourceWords(group.map(p => p.source).join(' '));
+        if (group.length > 1 && combinedWords > MAX_WORDS_PER_CARD) {
+            group.forEach(pair => groups.push([pair]));
+        } else {
+            groups.push(group);
+        }
+    }
+    return groups;
+}
+
+// Turns one such group into the plain {sourceText, variant1, tips} shape
+// saveSentence/updatePhrase expect.
+function cardFieldsFromPairGroup(group) {
+    return {
+        sourceText: group.map(p => p.source).join(' '),
+        variant1: group.map(p => p.target1).join(' '),
+        tips: collectTipsFromSentencePairs(group)
+    };
+}

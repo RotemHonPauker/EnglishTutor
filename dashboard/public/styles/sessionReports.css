@@ -1,0 +1,123 @@
+/* sessionReports.css — the "Takeaways" modal (sessionReportsView.js) and the
+   small note shown on the practice Done screen while one is generating
+   (practiceSession.js). Reuses .confirm-modal from modal.css, but — same as
+   #archive-modal-overlay in archive.css — this overlay isn't covered by
+   modal.css's centering rule for the other *-modal-overlay ids, so it needs
+   its own self-contained positioning. */
+
+/* The small "something new" dot on the toolbar button (sessionReportsView.js's
+   updateTakeawaysBadge) — on until the button is opened. */
+#takeaways-open-btn {
+    position: relative;
+}
+
+.unread-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e5484d;
+    border: 1.5px solid var(--surface);
+}
+
+#session-reports-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#session-reports-modal {
+    max-width: 420px;
+}
+
+#session-reports-explainer {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+#session-reports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.session-reports-empty {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 12px 0;
+}
+
+.session-report-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.session-report-date {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.session-report-conclusion-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.session-report-conclusion-text {
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.session-report-words {
+    margin: 0;
+    padding-inline-start: 18px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* The Report Card shown right on practice.css's practice-done screen —
+   same conclusion markup/classes as the modal above, just introduced by
+   its own label instead of a date. */
+.practice-report-card-area {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    text-align: start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.practice-report-card-loading {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.practice-report-card-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}

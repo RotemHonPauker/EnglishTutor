@@ -1,5 +1,16 @@
 /* ===== Practice session overlay (practiceSession.js) ===== */
 
+/* The practice Done screen's headline — same bold/blue/centered treatment
+   as #feedback-personalized-line (feedback.css), just bigger since it's the
+   only thing on the screen besides Takeaways. */
+.practice-done-headline {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-text);
+    text-align: center;
+    padding: 8px 0;
+}
+
 /* align-items: flex-start + overflow-y: auto here, with #practice-modal's
    own margin: auto 0 below, is what lets a tall card scroll instead of
    clipping off the top — align-items: center has no way to scroll up to
@@ -16,6 +27,10 @@
     overflow-y: auto;
 }
 
+/* The header (title/✕) and footer (action buttons) stay put — only
+   #practice-modal-scroll (subtitle+body) scrolls between them. Before this,
+   the whole card scrolled as one block, so a tall step's Continue/Delete
+   buttons (and even the title) could end up scrolled out of view. */
 #practice-modal {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -26,12 +41,21 @@
        ignores it and would hide the card's bottom behind the keyboard. */
     max-height: 85vh;
     max-height: 85dvh;
-    overflow-y: auto;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     padding: 18px;
     gap: 16px;
     margin: auto 0;
+}
+
+#practice-modal-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 /* One-line scope reminder shown throughout a session (startPracticeFlow's
@@ -45,6 +69,20 @@
 }
 
 #practice-modal-subtitle:empty {
+    display: none;
+}
+
+/* Pinned action row (Check my answer / Continue + Delete / Next sentence) —
+   filled by renderPracticeStep/revealPracticeAnswer/renderPracticeDone.
+   Hidden with no border when empty (the Done screen's happy path relies
+   solely on the header ✕, so it leaves this empty on purpose). */
+#practice-modal-footer {
+    flex-shrink: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+#practice-modal-footer:empty {
     display: none;
 }
 
@@ -158,20 +196,35 @@
     margin-bottom: 2px;
 }
 
-/* Level toggle inside the reveal area (renderPhraseAnswerHtml) — only one
-   level's translation shows at a time; same opacity-based active/inactive
-   pattern as #transcript-review-level-toggle (transcripts.css). */
-#practice-answer-level-toggle {
+/* ===== Tips (the variable-reward moment, renderPhraseAnswerHtml) ===== */
+/* Shown right after the polish, before the (collapsed-by-default) plain
+   translation below it. */
+
+.practice-tips {
+    padding: 12px 14px;
+}
+
+.practice-tips-list {
+    margin: 0;
+    padding: 0 0 0 1.1em;
     display: flex;
+    flex-direction: column;
     gap: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--text);
 }
 
-#practice-answer-level-toggle .level-badge {
-    opacity: 0.45;
+.practice-tips-empty {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-style: italic;
 }
 
-#practice-answer-level-toggle .level-badge.active {
-    opacity: 1;
+/* Tips/Translation tabs (renderPhraseAnswerHtml/selectPracticeAnswerTab) —
+   reuses modal.css's .answer-tab-pills, just placed inside the reveal area. */
+#practice-answer-toggle {
+    margin: 12px 14px 0;
 }
 
 /* ===== Attempt polish + card translation ===== */
@@ -209,17 +262,4 @@
     color: inherit;
     border-radius: 3px;
     padding: 0 2px;
-}
-
-/* Header row for the always-visible card translation — label on the start
-   side, the Level 1/2 toggle on the end side, no expand/collapse anymore. */
-.practice-answer-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px 0;
-}
-
-.practice-answer-header .practice-polish-label {
-    margin-bottom: 0;
 }

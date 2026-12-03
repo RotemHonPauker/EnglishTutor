@@ -165,14 +165,16 @@ async function submitPhraseDirect(text) {
 
     try {
         const result = await translatePhrase(text, activeSpaceId);
-        const phrase = await saveSentence({
-            sourceText: result.correctedSource,
-            variant1: result.variant1,
-            variant2: result.variant2,
-            spaceId: activeSpaceId,
-            slotId: result.slotId
-        });
-        addCaptureResult(phrase);
+        // A long typed phrase can come back as more than one card — same cap
+        // transcript chunks get (groupPairsIntoCards, translationEngine.js).
+        const groups = result.sentencePairs.length
+            ? groupPairsIntoCards(result.sentencePairs)
+            : [[{ source: result.correctedSource, target1: result.variant1, tips: [] }]];
+        for (const group of groups) {
+            const { sourceText, variant1, tips } = cardFieldsFromPairGroup(group);
+            const phrase = await saveSentence({ sourceText, variant1, tips, spaceId: activeSpaceId, slotId: result.slotId });
+            addCaptureResult(phrase);
+        }
         loadTable();
     } catch (err) {
         addCaptureMessage(err.code === 'NO_API_KEY' ? 'No Gemini API key set yet.' : "Couldn't translate that — try again.");
@@ -370,10 +372,10 @@ function addCaptureMessage(text) {
 // sentence skips straight to the textarea.
 
 let editingPhraseId = null;
+let editingPhraseSlotId = null; // carried over to any extra cards a split produces
 let editPickerPhrase = null;
 let editPickerSentences = [];
 let editPickerSelected = new Set();
-let editPickerLevel = 1;
 
 // Best-effort re-split on punctuation — the original per-sentence
 // breakdown isn't kept once saved, so this won't always be exact.
@@ -390,6 +392,7 @@ function setCaptureFooterMode(mode) {
 function startEditingPhrase(phrase) {
     navigateToTab('add');
     editingPhraseId = phrase.id;
+    editingPhraseSlotId = phrase.slot_id || null;
     setAddInputMode('type');
 
     const sentences = splitIntoSentences(phrase.source_text);
@@ -413,7 +416,6 @@ function startEditSentencePicker(phrase, sentences) {
     editPickerPhrase = phrase;
     editPickerSentences = sentences;
     editPickerSelected = new Set();
-    editPickerLevel = 1;
 
     document.getElementById('capture-log').style.display = 'none';
     document.getElementById('capture-sentence-picker').style.display = 'flex';
@@ -424,20 +426,12 @@ function startEditSentencePicker(phrase, sentences) {
     renderEditSentencePicker();
 }
 
-function setEditPickerLevel(level) {
-    editPickerLevel = level;
-    renderEditSentencePicker();
-}
-
 function renderEditSentencePicker() {
     const sourceEl = document.getElementById('capture-sentence-picker-source');
     sourceEl.innerHTML = editPickerSentences.map((sentence, i) => `<span class="edit-sentence-picker-item${editPickerSelected.has(i) ? ' selected' : ''}" onclick="toggleEditSentenceSelection(${i})">${escapeHtml(sentence)}</span>`).join(' ');
 
     const translationEl = document.getElementById('capture-sentence-picker-translation');
-    translationEl.textContent = (editPickerLevel === 2 ? editPickerPhrase.variant_2 : editPickerPhrase.variant_1) || '';
-
-    document.getElementById('capture-sentence-picker-level-1-btn').classList.toggle('active', editPickerLevel === 1);
-    document.getElementById('capture-sentence-picker-level-2-btn').classList.toggle('active', editPickerLevel === 2);
+    translationEl.textContent = editPickerPhrase.variant_1 || '';
 
     const selectedText = editPickerSentences.filter((_, i) => editPickerSelected.has(i)).join(' ');
     captureTextInput.value = selectedText;
@@ -465,6 +459,7 @@ function confirmEditSentenceSelection() {
 // its own so re-entering the Add tab doesn't wipe an unsent draft.
 function resetEditingUiState() {
     editingPhraseId = null;
+    editingPhraseSlotId = null;
     editPickerPhrase = null;
     editPickerSentences = [];
     editPickerSelected = new Set();
@@ -498,16 +493,29 @@ async function submitPhraseEdit(text) {
 
     try {
         const result = await translatePhrase(text, activeSpaceId);
-        const phrase = await updatePhrase({
-            id,
-            sourceText: result.correctedSource,
-            variant1: result.variant1,
-            variant2: result.variant2
-        });
-        await deleteTtsBlobsForPhrase(id);
+        // Same cap as a fresh capture (groupPairsIntoCards, translationEngine.js)
+        // — if the edited text now runs long, this one card becomes several.
+        // The first group keeps updating the card being edited (same id, slot,
+        // starred flag...); any further groups become brand-new cards in the
+        // same slot.
+        const groups = result.sentencePairs.length
+            ? groupPairsIntoCards(result.sentencePairs)
+            : [[{ source: result.correctedSource, target1: result.variant1, tips: [] }]];
 
+        const [firstGroup, ...restGroups] = groups;
+        const firstFields = cardFieldsFromPairGroup(firstGroup);
+        const phrase = await updatePhrase({ id, ...firstFields });
+        await deleteTtsBlobsForPhrase(id);
         addCaptureResult(phrase);
+
+        for (const group of restGroups) {
+            const { sourceText, variant1, tips } = cardFieldsFromPairGroup(group);
+            const extraPhrase = await saveSentence({ sourceText, variant1, tips, spaceId: activeSpaceId, slotId: editingPhraseSlotId });
+            addCaptureResult(extraPhrase);
+        }
+
         editingPhraseId = null;
+        editingPhraseSlotId = null;
         loadTable();
     } catch (err) {
         addCaptureMessage(err.code === 'NO_API_KEY' ? 'No Gemini API key set yet.' : "Couldn't update that phrase — try again.");

@@ -195,7 +195,7 @@
     border: none;
     border-radius: 4px;
     padding: 3px 8px;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 500;
     background: var(--surface-2);
     color: var(--text-muted);
@@ -214,27 +214,6 @@
     min-width: 0;
 }
 
-.level-badge {
-    border: none;
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
-    background: var(--surface-2);
-    color: var(--text-muted);
-}
-
-.level-badge.level-1 {
-    background: rgba(37, 99, 235, 0.18);
-    color: var(--accent-text);
-}
-
-.level-badge.level-2 {
-    background: rgba(37, 99, 235, 0.4);
-    color: #dbeafe;
-}
 
 .phrase-card-icons {
     display: flex;
@@ -246,10 +225,10 @@
     background: var(--surface-2);
     border-radius: 50%;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 15px;
     padding: 0;
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
     flex-shrink: 0;
     display: flex;
     align-items: center;

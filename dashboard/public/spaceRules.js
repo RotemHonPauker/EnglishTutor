@@ -1,15 +1,15 @@
-// Space Setup: the 4-field accordion (About this space / Level 1 /
-// Level 2 / Audio Recording), each with its own Save/Cancel/Copy-from,
-// plus the navigation guard that blocks switching tabs or spaces while a
-// field has an unsaved edit. Split out of spacesState.js, which owns
-// spaces/activeSpaceId/getActiveSpace() and calls renderSpaceRulesForm()
-// from its own renderSpaceHeader(). Needs localDb.js loaded first.
+// Space Setup: the 3-field accordion (About this space / Tip focus / Tip
+// notes), each with its own Save/Cancel (About and Tip notes also get
+// Copy-from; Tip focus is a choice, not free text), plus the navigation
+// guard that blocks switching tabs or spaces while a field has an unsaved
+// edit. Split out of spacesState.js, which owns spaces/activeSpaceId/
+// getActiveSpace() and calls renderSpaceRulesForm() from its own
+// renderSpaceHeader(). Needs localDb.js loaded first.
 
 const SPACE_RULE_FIELDS = {
-    about: { textareaId: 'space-rules-about', dbKey: 'about_this_space', bodyKey: 'aboutThisSpace', label: 'About this space' },
-    level1: { textareaId: 'space-rules-level1', dbKey: 'variant_1_notes', bodyKey: 'variant1Notes', label: 'Level 1' },
-    level2: { textareaId: 'space-rules-level2', dbKey: 'variant_2_notes', bodyKey: 'variant2Notes', label: 'Level 2' },
-    audio: { textareaId: 'space-rules-audio', dbKey: 'audio_recording_notes', bodyKey: 'audioRecordingNotes', label: 'Audio Recording' }
+    about: { type: 'text', textareaId: 'space-rules-about', dbKey: 'about_this_space', bodyKey: 'aboutThisSpace', label: 'About this space' },
+    tipFocus: { type: 'choice', dbKey: 'tip_focus', bodyKey: 'tipFocus', label: 'Tip focus', default: 'both' },
+    tipNotes: { type: 'text', textareaId: 'space-rules-tipNotes', dbKey: 'tip_notes', bodyKey: 'tipNotes', label: 'Tip notes' }
 };
 
 // Only one field open at a time — opening one collapses the others.
@@ -48,38 +48,40 @@ function renderSpaceRulesForm() {
 
     const active = getActiveSpace();
     Object.entries(SPACE_RULE_FIELDS).forEach(([field, cfg]) => {
-        const el = document.getElementById(cfg.textareaId);
-        if (el) el.value = active?.[cfg.dbKey] || '';
+        if (cfg.type === 'choice') {
+            renderTipFocusChoice(active?.[cfg.dbKey] || cfg.default);
+        } else {
+            const el = document.getElementById(cfg.textareaId);
+            if (el) el.value = active?.[cfg.dbKey] || '';
+        }
         setFieldStatus(field, '');
     });
 
-    // In a Bridge space, variant_2 is a separate reference language, not a
-    // more advanced version of variant_1 — labels reflect that instead.
-    const title1 = document.getElementById('space-rules-title-level1');
-    const title2 = document.getElementById('space-rules-title-level2');
-    const textarea1 = document.getElementById('space-rules-level1');
-    const textarea2 = document.getElementById('space-rules-level2');
-    if (active?.space_type === 'bridge') {
-        if (title1) title1.textContent = active.target_language;
-        if (title2) title2.textContent = `${active.bridge_language} (bridge)`;
-        if (textarea1) textarea1.placeholder = `How the ${active.target_language} translation should sound...`;
-        if (textarea2) textarea2.placeholder = `How the ${active.bridge_language} should sound, so it helps you learn ${active.target_language}...`;
-    } else {
-        if (title1) title1.textContent = 'Level 1';
-        if (title2) title2.textContent = 'Level 2';
-        if (textarea1) textarea1.placeholder = 'How Level 1 should sound...';
-        if (textarea2) textarea2.placeholder = 'How Level 2 should sound (a step up from Level 1)...';
-    }
-
     closeAllSpaceRuleItems();
+}
+
+// ===== Tip focus (grammar / vocabulary / both) — a choice, not free text =====
+
+function renderTipFocusChoice(value) {
+    document.querySelectorAll('#space-rules-tip-focus-toggle .mode-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.focus === value);
+    });
+}
+
+function selectTipFocus(value) {
+    renderTipFocusChoice(value);
 }
 
 function cancelSpaceRuleField(field) {
     const cfg = SPACE_RULE_FIELDS[field];
     if (!cfg) return;
     const active = getActiveSpace();
-    const el = document.getElementById(cfg.textareaId);
-    if (el) el.value = active?.[cfg.dbKey] || '';
+    if (cfg.type === 'choice') {
+        renderTipFocusChoice(active?.[cfg.dbKey] || cfg.default);
+    } else {
+        const el = document.getElementById(cfg.textareaId);
+        if (el) el.value = active?.[cfg.dbKey] || '';
+    }
     setFieldStatus(field, '');
     closeCopyPicker(field);
     document.querySelector(`.space-rules-item[data-field="${field}"]`)?.classList.remove('open');
@@ -90,7 +92,10 @@ async function saveSpaceRuleField(field) {
     const active = getActiveSpace();
     if (!cfg || !active) return;
 
-    const value = document.getElementById(cfg.textareaId).value.trim();
+    const value = cfg.type === 'choice'
+        ? (document.querySelector('#space-rules-tip-focus-toggle .mode-toggle-btn.active')?.dataset.focus || cfg.default)
+        : document.getElementById(cfg.textareaId).value.trim();
+
     const item = document.querySelector(`.space-rules-item[data-field="${field}"]`);
     const btn = item?.querySelector('.space-rules-save-btn');
     if (btn) btn.disabled = true;
@@ -161,8 +166,16 @@ function getDirtySpaceRuleField() {
     const field = openItem.dataset.field;
     const cfg = SPACE_RULE_FIELDS[field];
     const active = getActiveSpace();
-    const el = cfg && document.getElementById(cfg.textareaId);
-    if (!cfg || !active || !el) return null;
+    if (!cfg || !active) return null;
+
+    if (cfg.type === 'choice') {
+        const current = document.querySelector('#space-rules-tip-focus-toggle .mode-toggle-btn.active')?.dataset.focus || cfg.default;
+        const saved = active[cfg.dbKey] || cfg.default;
+        return current !== saved ? field : null;
+    }
+
+    const el = document.getElementById(cfg.textareaId);
+    if (!el) return null;
     const savedValue = active[cfg.dbKey] || '';
     return el.value.trim() !== savedValue ? field : null;
 }

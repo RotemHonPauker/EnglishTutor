@@ -4,8 +4,8 @@
 // between devices.
 
 const DB_NAME = 'fraza-db';
-const DB_VERSION = 4;
-const STORE_NAMES = ['spaces', 'phrases', 'dictionary', 'transcripts', 'slots', 'daily_stats'];
+const DB_VERSION = 5;
+const STORE_NAMES = ['spaces', 'phrases', 'dictionary', 'transcripts', 'slots', 'daily_stats', 'session_reports'];
 
 let dbPromise = null;
 
@@ -46,6 +46,13 @@ function openDb() {
 
             if (!db.objectStoreNames.contains('daily_stats')) {
                 db.createObjectStore('daily_stats', { keyPath: 'date' });
+            }
+
+            // Not space-scoped — one shared, rolling list across every space
+            // (see saveSessionReport: always trimmed down to the latest 3).
+            if (!db.objectStoreNames.contains('session_reports')) {
+                const sessionReports = db.createObjectStore('session_reports', { keyPath: 'id' });
+                sessionReports.createIndex('created_at', 'created_at');
             }
 
             if (db.objectStoreNames.contains('tags')) {
@@ -147,21 +154,19 @@ const defaultSlotIdForSpace = async (spaceId) => {
     return slots.length === 1 ? slots[0].id : null;
 };
 
-const saveSentence = async ({ sourceText, variant1, variant2, spaceId, slotId }) => {
+const saveSentence = async ({ sourceText, variant1, tips, spaceId, slotId }) => {
     const resolvedSlotId = slotId || await defaultSlotIdForSpace(spaceId);
     const row = {
         id: newId(),
         source_text: sourceText,
         variant_1: variant1,
-        variant_2: variant2,
+        tips: Array.isArray(tips) ? tips.slice(0, 3) : [],
         space_id: spaceId,
         slot_id: resolvedSlotId || null,
-        level: 1,
         last_practiced_at: null,
         starred: false,
         archived_at: null,
         tts_url_variant1: null,
-        tts_url_variant2: null,
         created_at: new Date().toISOString()
     };
     return idbPut('phrases', row);
@@ -169,16 +174,15 @@ const saveSentence = async ({ sourceText, variant1, variant2, spaceId, slotId })
 
 const getPhraseById = async (id) => idbGet('phrases', id);
 
-const updatePhrase = async ({ id, sourceText, variant1, variant2 }) => {
+const updatePhrase = async ({ id, sourceText, variant1, tips }) => {
     const existing = await idbGet('phrases', id);
     if (!existing) throw notFoundError('phrases', id);
     const updated = {
         ...existing,
         source_text: sourceText,
         variant_1: variant1,
-        variant_2: variant2,
-        tts_url_variant1: null,
-        tts_url_variant2: null
+        tips: Array.isArray(tips) ? tips.slice(0, 3) : [],
+        tts_url_variant1: null
     };
     return idbPut('phrases', updated);
 };
@@ -187,12 +191,6 @@ const updatePhraseSlot = async ({ id, slotId }) => {
     const existing = await idbGet('phrases', id);
     if (!existing) throw notFoundError('phrases', id);
     return idbPut('phrases', { ...existing, slot_id: slotId || null });
-};
-
-const updatePhraseLevel = async ({ id, level }) => {
-    const existing = await idbGet('phrases', id);
-    if (!existing) throw notFoundError('phrases', id);
-    return idbPut('phrases', { ...existing, level });
 };
 
 const markPhrasePracticed = async (id) => {
@@ -224,13 +222,12 @@ const deletePhrase = async (id) => {
     return existing;
 };
 
-// tts_url_variantN is a flag ('cached' or null) — the actual audio lives
-// in ttsStorage.js's own store, keyed by phraseId+variant.
-const updatePhraseTtsFlag = async ({ id, variant, cached }) => {
+// tts_url_variant1 is a flag ('cached' or null) — the actual audio lives
+// in ttsStorage.js's own store, keyed by phraseId.
+const updatePhraseTtsFlag = async ({ id, cached }) => {
     const existing = await idbGet('phrases', id);
     if (!existing) throw notFoundError('phrases', id);
-    const column = variant === 1 ? 'tts_url_variant1' : 'tts_url_variant2';
-    return idbPut('phrases', { ...existing, [column]: cached ? 'cached' : null });
+    return idbPut('phrases', { ...existing, tts_url_variant1: cached ? 'cached' : null });
 };
 
 // Flattens each phrase's slot_name/slot_color in, so callers can show a
@@ -258,32 +255,39 @@ const setPhraseStarred = async (id, starred) => {
 
 const getSpaces = async () => sortByCreatedAt(await idbGetAll('spaces'), true);
 
-const createSpace = async ({ name, spaceType, sourceLanguage, targetLanguage, bridgeLanguage }) => {
+// Any subset of these three. Falls back to all three — the most permissive
+// choice — for a space with nothing set yet, and also normalizes the old
+// single-value 'grammar' | 'vocabulary' | 'both' this field used to hold
+// before tip focus became a multi-select, so older spaces keep working
+// without a migration step.
+const DEFAULT_TIP_FOCUS = ['grammar', 'vocabulary', 'idioms'];
+function normalizeTipFocus(value) {
+    if (Array.isArray(value)) return value.length ? value : DEFAULT_TIP_FOCUS;
+    if (value === 'grammar' || value === 'vocabulary') return [value];
+    return DEFAULT_TIP_FOCUS; // unset, or the old 'both'
+}
+
+const createSpace = async ({ name, spaceType, sourceLanguage, targetLanguage, aboutThisSpace, tipFocus }) => {
     const row = {
         id: newId(),
         name,
         space_type: spaceType || 'progression',
         source_language: sourceLanguage,
         target_language: targetLanguage,
-        bridge_language: bridgeLanguage || null,
-        about_this_space: null,
-        variant_1_notes: null,
-        variant_2_notes: null,
-        audio_recording_notes: null,
+        about_this_space: aboutThisSpace || null,
+        tip_focus: normalizeTipFocus(tipFocus),
         created_at: new Date().toISOString()
     };
     return idbPut('spaces', row);
 };
 
-const updateSpace = async ({ id, name, aboutThisSpace, variant1Notes, variant2Notes, audioRecordingNotes }) => {
+const updateSpace = async ({ id, name, aboutThisSpace, tipFocus }) => {
     const existing = await idbGet('spaces', id);
     if (!existing) throw notFoundError('spaces', id);
     const updated = { ...existing };
     if (name !== undefined) updated.name = name;
     if (aboutThisSpace !== undefined) updated.about_this_space = aboutThisSpace || null;
-    if (variant1Notes !== undefined) updated.variant_1_notes = variant1Notes || null;
-    if (variant2Notes !== undefined) updated.variant_2_notes = variant2Notes || null;
-    if (audioRecordingNotes !== undefined) updated.audio_recording_notes = audioRecordingNotes || null;
+    if (tipFocus !== undefined) updated.tip_focus = normalizeTipFocus(tipFocus);
     return idbPut('spaces', updated);
 };
 
@@ -341,13 +345,10 @@ const getSpaceRuleFields = async (spaceId) => {
     if (!row) throw notFoundError('spaces', spaceId);
     return {
         aboutThisSpace: row.about_this_space ?? null,
-        variant1Notes: row.variant_1_notes ?? null,
-        variant2Notes: row.variant_2_notes ?? null,
-        audioRecordingNotes: row.audio_recording_notes ?? null,
+        tipFocus: normalizeTipFocus(row.tip_focus),
         spaceType: row.space_type ?? 'progression',
         sourceLanguage: row.source_language ?? 'Hebrew',
-        targetLanguage: row.target_language ?? 'English',
-        bridgeLanguage: row.bridge_language ?? null
+        targetLanguage: row.target_language ?? 'English'
     };
 };
 
@@ -691,13 +692,56 @@ async function incrementCardsPracticedToday() {
     return idbPut('daily_stats', row);
 }
 
-// Returns a date -> {recorded_minutes, cards_practiced} map, one entry per
-// dateString given (zeros filled in for any day with no row yet).
+// Returns a date -> {recorded_minutes, cards_practiced, celebrated_cards_tier,
+// celebrated_minutes_tier} map, one entry per dateString given (zeros filled
+// in for any day with no row yet). The celebrated_*_tier fields are
+// celebration.js's own bookkeeping — see markDailyGoalCelebrated below.
 async function getDailyStats(dateStrings) {
     const rows = await Promise.all(dateStrings.map(d => idbGet('daily_stats', d)));
     const result = {};
     dateStrings.forEach((date, i) => {
-        result[date] = rows[i] || { date, recorded_minutes: 0, cards_practiced: 0 };
+        result[date] = rows[i] || { date, recorded_minutes: 0, cards_practiced: 0, celebrated_cards_tier: 0, celebrated_minutes_tier: 0 };
     });
     return result;
+}
+
+// Records that the celebration has now played for these tiers (today's
+// cards_practiced/recorded_minutes each divided by their goal and floored —
+// see celebration.js's checkAndCelebrateDailyGoal), so hitting the same
+// multiple of 7 again today doesn't replay it.
+async function markDailyGoalCelebrated(date, cardsTier, minutesTier) {
+    const existing = await idbGet('daily_stats', date);
+    const row = existing
+        ? { ...existing, celebrated_cards_tier: cardsTier, celebrated_minutes_tier: minutesTier }
+        : { date, recorded_minutes: 0, cards_practiced: 0, celebrated_cards_tier: cardsTier, celebrated_minutes_tier: minutesTier };
+    return idbPut('daily_stats', row);
+}
+
+// ===== Takeaways (session-end AI debrief) =====
+// One shared, rolling list across every space — not space-scoped. A
+// A "conclusion" is { type: 'grammar', text } or, for 'vocabulary'/'idioms',
+// { type, items: [{ term, note }, ...] } (see sessionReportEngine.js).
+
+const MAX_SESSION_REPORTS = 3;
+
+// Newest first — both so the modal shows the most recent one on top, and so
+// saveSessionReport's trim below (which drops everything past index
+// MAX_SESSION_REPORTS) drops the oldest rather than the newest.
+const getSessionReports = async () => sortByCreatedAt(await idbGetAll('session_reports'), false);
+
+// Always keeps only the latest MAX_SESSION_REPORTS — the oldest is deleted
+// as soon as a new one would push the list past that.
+async function saveSessionReport(conclusions) {
+    const row = {
+        id: newId(),
+        conclusions: Array.isArray(conclusions) ? conclusions : [],
+        created_at: new Date().toISOString()
+    };
+    await idbPut('session_reports', row);
+
+    const all = await getSessionReports();
+    const toDrop = all.slice(MAX_SESSION_REPORTS);
+    for (const old of toDrop) await idbDelete('session_reports', old.id);
+
+    return row;
 }

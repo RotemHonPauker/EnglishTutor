@@ -46,7 +46,7 @@
 }
 
 /* Hint that sentences below are tappable — centered between the chunk
-   counter and the Level toggle. */
+   counter and the far edge. */
 #transcript-review-hint {
     flex: 1;
     min-width: 0;
@@ -60,19 +60,6 @@
     flex-shrink: 0;
     font-size: 0.8125rem;
     color: var(--text-muted);
-}
-
-#transcript-review-level-toggle {
-    display: flex;
-    gap: 6px;
-}
-
-#transcript-review-level-toggle .level-badge {
-    opacity: 0.45;
-}
-
-#transcript-review-level-toggle .level-badge.active {
-    opacity: 1;
 }
 
 #transcript-review-body {
@@ -112,6 +99,29 @@
     border-radius: 0;
 }
 
+/* Translation/Tips tab pills (renderReviewSentences/selectReviewAnswerTab) —
+   reuses modal.css's .answer-tab-pills, same pill pair as practice's toggle. */
+#review-answer-toggle {
+    margin: 12px 0 0;
+}
+
+/* Every tip for the chunk (not just what's tapped) — reuses practice.css's
+   .practice-tips-list/.practice-tips-empty so it reads the same as practice.
+   Each <li> carries the data-idx of the sentence it belongs to, so tapping
+   a sentence highlights its own tip here too (see .selected below). */
+.review-tips {
+    margin-top: 2px;
+}
+
+.review-tips-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
 .review-sentence-source,
 .review-sentence-translation {
     cursor: pointer;
@@ -120,8 +130,15 @@
     margin: -1px -3px;
 }
 
+.review-tips .practice-tips-list li {
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+}
+
 .review-sentence-source.selected,
-.review-sentence-translation.selected {
+.review-sentence-translation.selected,
+.review-tips .practice-tips-list li.selected {
     background: rgba(37, 99, 235, 0.25);
 }
 

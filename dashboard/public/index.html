@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="styles/capture.css">
     <link rel="stylesheet" href="styles/dictionary.css">
     <link rel="stylesheet" href="styles/archive.css">
+    <link rel="stylesheet" href="styles/sessionReports.css">
     <link rel="stylesheet" href="styles/transcripts.css">
     <link rel="stylesheet" href="styles/weeklyProgress.css">
     <link rel="stylesheet" href="styles/celebration.css">
@@ -100,7 +101,7 @@
                 <div class="mode-toggle">
                     <button type="button" class="mode-toggle-btn active" onclick="startPracticeFlow()">🎯 Practice</button>
                 </div>
-                <button type="button" class="archive-open-btn" title="Choose time slots" onclick="startPracticeFromTimeSlots()">🕐</button>
+                <button type="button" id="takeaways-open-btn" class="archive-open-btn" title="Takeaways" onclick="openSessionReportsModal()">📜<span id="takeaways-unread-dot" class="unread-dot" style="display:none"></span></button>
                 <button type="button" class="archive-open-btn" title="Archive" onclick="openArchiveModal()">📦</button>
             </div>
             <div id="archive-sweep-note">📦 Cards archive after a month unless starred.</div>
@@ -143,76 +144,6 @@
                     <button type="button" class="mode-toggle-btn active" onclick="openFeedbackModal()">📬 Send feedback</button>
                 </div>
             </div>
-            <div id="space-rules-section">
-                <div id="space-rules-header">Translation &amp; Transcription Guidelines</div>
-                <div id="space-rules-intro">This is where you help sharpen the translations.<br>These fields become part of the AI prompt.</div>
-                <div class="space-rules-accordion">
-                    <div class="space-rules-item" data-field="about">
-                        <button type="button" class="space-rules-item-header" onclick="toggleSpaceRuleItem('about')">
-                            <span class="space-rules-item-title">About this space</span>
-                            <span class="space-rules-item-chevron">▾</span>
-                        </button>
-                        <div class="space-rules-item-body">
-                            <textarea id="space-rules-about" rows="6" placeholder="Who's speaking, common topics, terminology..."></textarea>
-                            <div class="space-rules-copy-area" id="space-rules-copy-about"></div>
-                            <div class="space-rules-item-actions">
-                                <button type="button" onclick="toggleCopyPicker('about')">Copy from...</button>
-                                <span class="space-rules-item-status" id="space-rules-status-about"></span>
-                                <button type="button" onclick="cancelSpaceRuleField('about')">Cancel</button>
-                                <button type="button" class="primary space-rules-save-btn" onclick="saveSpaceRuleField('about')">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="space-rules-item" data-field="level1">
-                        <button type="button" class="space-rules-item-header" onclick="toggleSpaceRuleItem('level1')">
-                            <span class="space-rules-item-title" id="space-rules-title-level1">Level 1</span>
-                            <span class="space-rules-item-chevron">▾</span>
-                        </button>
-                        <div class="space-rules-item-body">
-                            <textarea id="space-rules-level1" rows="6" placeholder="How Level 1 should sound..."></textarea>
-                            <div class="space-rules-copy-area" id="space-rules-copy-level1"></div>
-                            <div class="space-rules-item-actions">
-                                <button type="button" onclick="toggleCopyPicker('level1')">Copy from...</button>
-                                <span class="space-rules-item-status" id="space-rules-status-level1"></span>
-                                <button type="button" onclick="cancelSpaceRuleField('level1')">Cancel</button>
-                                <button type="button" class="primary space-rules-save-btn" onclick="saveSpaceRuleField('level1')">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="space-rules-item" data-field="level2">
-                        <button type="button" class="space-rules-item-header" onclick="toggleSpaceRuleItem('level2')">
-                            <span class="space-rules-item-title" id="space-rules-title-level2">Level 2</span>
-                            <span class="space-rules-item-chevron">▾</span>
-                        </button>
-                        <div class="space-rules-item-body">
-                            <textarea id="space-rules-level2" rows="6" placeholder="How Level 2 should sound (a step up from Level 1)..."></textarea>
-                            <div class="space-rules-copy-area" id="space-rules-copy-level2"></div>
-                            <div class="space-rules-item-actions">
-                                <button type="button" onclick="toggleCopyPicker('level2')">Copy from...</button>
-                                <span class="space-rules-item-status" id="space-rules-status-level2"></span>
-                                <button type="button" onclick="cancelSpaceRuleField('level2')">Cancel</button>
-                                <button type="button" class="primary space-rules-save-btn" onclick="saveSpaceRuleField('level2')">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="space-rules-item" data-field="audio">
-                        <button type="button" class="space-rules-item-header" onclick="toggleSpaceRuleItem('audio')">
-                            <span class="space-rules-item-title">Audio Recording</span>
-                            <span class="space-rules-item-chevron">▾</span>
-                        </button>
-                        <div class="space-rules-item-body">
-                            <textarea id="space-rules-audio" rows="6" placeholder="Anything that helps transcribe recordings accurately and skip unwanted noise or content..."></textarea>
-                            <div class="space-rules-copy-area" id="space-rules-copy-audio"></div>
-                            <div class="space-rules-item-actions">
-                                <button type="button" onclick="toggleCopyPicker('audio')">Copy from...</button>
-                                <span class="space-rules-item-status" id="space-rules-status-audio"></span>
-                                <button type="button" onclick="cancelSpaceRuleField('audio')">Cancel</button>
-                                <button type="button" class="primary space-rules-save-btn" onclick="saveSpaceRuleField('audio')">Save</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -245,10 +176,6 @@
             <div id="transcript-review-header">
                 <span id="transcript-review-progress"></span>
                 <span id="transcript-review-hint">Tap sentences to select</span>
-                <div id="transcript-review-level-toggle">
-                    <button type="button" class="level-badge level-1" id="transcript-review-level-1-btn" onclick="setReviewLevel(1)">Level 1</button>
-                    <button type="button" class="level-badge level-2" id="transcript-review-level-2-btn" onclick="setReviewLevel(2)">Level 2</button>
-                </div>
             </div>
             <div id="transcript-review-body"></div>
             <div id="transcript-review-footer">
@@ -276,10 +203,6 @@
             <div id="capture-sentence-picker" style="display:none">
                 <div id="capture-sentence-picker-header">
                     <span id="capture-sentence-picker-hint">Tap sentences to select</span>
-                    <div id="capture-sentence-picker-level-toggle">
-                        <button type="button" class="level-badge level-1 active" id="capture-sentence-picker-level-1-btn" onclick="setEditPickerLevel(1)">Level 1</button>
-                        <button type="button" class="level-badge level-2" id="capture-sentence-picker-level-2-btn" onclick="setEditPickerLevel(2)">Level 2</button>
-                    </div>
                 </div>
                 <div id="capture-sentence-picker-body">
                     <div id="capture-sentence-picker-source" dir="auto"></div>
@@ -384,7 +307,7 @@
 <div id="space-create-modal-overlay" style="display:none">
     <div id="space-create-modal" class="confirm-modal">
         <div class="modal-header">
-            <span>New Space</span>
+            <span id="space-create-modal-title">New Space</span>
         </div>
         <div id="space-create-form"></div>
     </div>
@@ -396,6 +319,18 @@
         <div class="modal-footer">
             <button onclick="closeDeleteModal()">Cancel</button>
             <button class="primary danger" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<div id="phrase-tips-modal-overlay" style="display:none">
+    <div id="phrase-tips-modal" class="confirm-modal">
+        <div class="modal-header">
+            <span>💡 Tips</span>
+        </div>
+        <div id="phrase-tips-modal-body"></div>
+        <div class="modal-footer">
+            <button class="primary" onclick="closePhraseTipsModal()">Close</button>
         </div>
     </div>
 </div>
@@ -433,19 +368,6 @@
         <div class="modal-footer">
             <button id="mode-mismatch-confirm-btn" onclick="modeMismatchStayAction()">📖 Look it up</button>
             <button class="primary" id="mode-mismatch-switch-btn" onclick="modeMismatchSwitchAction()">⌨️ Send it</button>
-        </div>
-    </div>
-</div>
-
-<div id="unsaved-rules-modal-overlay" style="display:none">
-    <div id="unsaved-rules-modal" class="confirm-modal">
-        <div class="modal-header">
-            <span>Unsaved change</span>
-        </div>
-        <div id="unsaved-rules-modal-text"></div>
-        <div class="modal-footer">
-            <button onclick="discardUnsavedRulesAndSwitch()">Discard change</button>
-            <button class="primary" onclick="closeUnsavedRulesModal()">Go back & review</button>
         </div>
     </div>
 </div>
@@ -521,8 +443,11 @@
             <span id="practice-modal-title">Practice</span>
             <button onclick="closePracticeSession()">✕</button>
         </div>
-        <div id="practice-modal-subtitle"></div>
-        <div id="practice-modal-body"></div>
+        <div id="practice-modal-scroll">
+            <div id="practice-modal-subtitle"></div>
+            <div id="practice-modal-body"></div>
+        </div>
+        <div class="form-buttons" id="practice-modal-footer"></div>
     </div>
 </div>
 
@@ -536,6 +461,19 @@
         <div class="modal-footer">
             <button onclick="closeArchiveModal()">Close</button>
             <button class="danger" onclick="handleEmptyArchiveClick()">🗑️ Empty archive</button>
+        </div>
+    </div>
+</div>
+
+<div id="session-reports-modal-overlay" style="display:none">
+    <div id="session-reports-modal" class="confirm-modal">
+        <div class="modal-header">
+            <span>📜 Takeaways</span>
+        </div>
+        <div id="session-reports-explainer">The insights from your last 3 practice sessions.</div>
+        <div id="session-reports-list"></div>
+        <div class="modal-footer">
+            <button class="primary" onclick="closeSessionReportsModal()">Close</button>
         </div>
     </div>
 </div>
@@ -589,14 +527,15 @@
 <script src="audioEngine.js"></script>
 <script src="ttsEngine.js"></script>
 <script src="ttsStorage.js"></script>
+<script src="sessionReportEngine.js"></script>
 
 <script src="languagesUtils.js"></script>
 <script src="colorUtils.js"></script>
 <script src="spacesState.js"></script>
-<script src="spaceRules.js"></script>
 <script src="dictionary.js"></script>
 <script src="phrasesTable.js"></script>
 <script src="archive.js"></script>
+<script src="sessionReportsView.js"></script>
 <script src="weekendSettings.js"></script>
 <script src="weeklyProgress.js"></script>
 <script src="celebration.js"></script>
