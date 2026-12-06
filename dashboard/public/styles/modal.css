@@ -68,6 +68,23 @@
     color: #fff;
 }
 
+/* Static (non-interactive) category banner shown above a single tip's text
+   — same solid-blue look as .answer-tab-pill.active, just a <span>, not a
+   tab. Shared by phrasesTable.js, practiceSession.js, transcriptsTab.js and
+   sessionReportsView.js's Takeaways conclusions. */
+.tip-type-pill {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    /* Same lighter look as .answer-tab-pill's inactive (unselected) state —
+       a subtle banner, not a loud solid-blue one. */
+    background: rgba(37, 99, 235, 0.3);
+    color: var(--accent-text);
+}
+
 .tag-chip.none {
     background: var(--surface-2);
     color: var(--text-muted);

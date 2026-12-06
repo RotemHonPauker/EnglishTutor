@@ -51,15 +51,10 @@ function sessionReportDateLabel(isoString) {
     return `${diffDays} days ago`;
 }
 
-const SESSION_REPORT_CONCLUSION_LABELS = {
-    vocabulary: '📚 Vocabulary',
-    idioms: '🗣️ Idioms'
-};
-
 function renderConclusionHtml(conclusion) {
     if (conclusion.type === 'grammar') {
         return `<div class="session-report-conclusion">
-            <div class="session-report-conclusion-label">📐 Grammar</div>
+            <span class="tip-type-pill">${tipTypeLabel('grammar')}</span>
             <div class="session-report-conclusion-text">${escapeHtml(conclusion.text)}</div>
         </div>`;
     }
@@ -68,7 +63,7 @@ function renderConclusionHtml(conclusion) {
             `<li><strong>${escapeHtml(i.term)}</strong>${i.note ? ` — ${escapeHtml(i.note)}` : ''}</li>`
         ).join('');
         return `<div class="session-report-conclusion">
-            <div class="session-report-conclusion-label">${SESSION_REPORT_CONCLUSION_LABELS[conclusion.type]}</div>
+            <span class="tip-type-pill">${tipTypeLabel(conclusion.type)}</span>
             <ul class="session-report-words">${itemsHtml}</ul>
         </div>`;
     }

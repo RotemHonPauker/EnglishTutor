@@ -107,8 +107,8 @@
 
 /* Every tip for the chunk (not just what's tapped) — reuses practice.css's
    .practice-tips-list/.practice-tips-empty so it reads the same as practice.
-   Each <li> carries the data-idx of the sentence it belongs to, so tapping
-   a sentence highlights its own tip here too (see .selected below). */
+   Each .tip-item carries the data-idx of the sentence it belongs to, so
+   tapping a sentence highlights its own tip here too (see .selected below). */
 .review-tips {
     margin-top: 2px;
 }
@@ -130,7 +130,7 @@
     margin: -1px -3px;
 }
 
-.review-tips .practice-tips-list li {
+.review-tips .practice-tips-list .tip-item {
     border-radius: 4px;
     padding: 2px 4px;
     margin: -2px -4px;
@@ -138,7 +138,7 @@
 
 .review-sentence-source.selected,
 .review-sentence-translation.selected,
-.review-tips .practice-tips-list li.selected {
+.review-tips .practice-tips-list .tip-item.selected {
     background: rgba(37, 99, 235, 0.25);
 }
 

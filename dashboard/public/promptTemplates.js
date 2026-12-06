@@ -4,6 +4,15 @@
 // dictionaryEngine.js / audioEngine.js), rather than evaluating as a real
 // JS template expression here.
 
+// Shared across phrasesTable.js/practiceSession.js/transcriptsTab.js/
+// sessionReportsView.js — human labels for a tip's "type" field (set by the
+// Step 4 prompt below, keyed the same as translationEngine.js's own
+// TIP_FOCUS_DEFINITIONS). Loaded early so every one of those can use it.
+const TIP_TYPE_LABELS = { grammar: 'Grammar', vocabulary: 'Vocabulary', idioms: 'Idioms' };
+function tipTypeLabel(type) {
+    return TIP_TYPE_LABELS[type] || 'Tip';
+}
+
 const TRANSLATION_PROMPT_TEMPLATE = `## Input
 You will receive a phrase.
 
@@ -27,10 +36,11 @@ If any \${sourceLanguage} words are mixed in, translate just those words into \$
 Break "correctedSource" into its natural sentences or clauses (each at least a few words — fold a very short fragment into its neighbor rather than leaving it standing alone). For each one, give the exact portion of "variant1" that translates it, in "sentencePairs", in the same order — you are the one deciding where each sentence's translation actually falls in variant1, since that can differ from where \${sourceLanguage}'s own punctuation would suggest. Joining every "source" piece back together (with spaces) must reproduce "correctedSource" exactly, and likewise every "target1" piece must reproduce "variant1" exactly — never drop, add, merge in extra content, or reorder anything when building this breakdown. If the phrase is only one sentence, "sentencePairs" is just that one entry.
 
 ## Step 4: Language-learning tips
-For each entry in "sentencePairs", add a "tips" array of at most 1 short tip — the single most useful thing to flag about producing correct, natural \${targetLanguage} for THIS specific sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate.
+For each entry in "sentencePairs", add a "tips" array of at most 1 short tip — the single most useful thing to flag about producing correct, natural \${targetLanguage} for THIS specific sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate. Each tip is an object with a "type" and a "text".
 \${tipsStep}
-The tip must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. Never just label a word as "precise", "better", "more natural" or similar without saying why — briefly state what makes it fit this sentence (e.g. what it specifically adds or narrows down compared to an obvious alternative). If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
-Keep the tip to one short, scannable sentence — aim for under 16 words, a quick note rather than a mini-explanation.
+Set "type" to exactly whichever of those keys the tip actually belongs to — never a value outside that list.
+The tip's "text" must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. Never just label a word as "precise", "better", "more natural" or similar without saying why — briefly state what makes it fit this sentence (e.g. what it specifically adds or narrows down compared to an obvious alternative). If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
+Keep the tip's "text" to one short, scannable sentence — aim for under 16 words, a quick note rather than a mini-explanation.
 Never comment on the content or meaning of the sentence itself, only on the language.
 
 ## Phrase
@@ -38,7 +48,7 @@ Never comment on the content or meaning of the sentence itself, only on the lang
 
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:
-{"correctedSource": "...", "variant1": "...", "sentencePairs": [{"source": "...", "target1": "...", "tips": ["...", "..."]}]}`;
+{"correctedSource": "...", "variant1": "...", "sentencePairs": [{"source": "...", "target1": "...", "tips": [{"type": "...", "text": "..."}]}]}`;
 
 const TRANSLATION_GUIDANCE_TEMPLATE = `Translate into a single natural \${targetLanguage} version that conveys the same meaning.
 

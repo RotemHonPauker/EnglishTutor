@@ -77,9 +77,7 @@
     letter-spacing: 0.05em;
 }
 
-.session-report-conclusion-label {
-    font-size: 0.8125rem;
-    font-weight: 600;
+.session-report-conclusion .tip-type-pill {
     margin-bottom: 2px;
 }
 

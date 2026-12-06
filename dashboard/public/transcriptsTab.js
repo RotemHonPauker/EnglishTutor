@@ -312,13 +312,18 @@ function renderReviewTipsTab(pairs) {
     for (let i = 0; i < pairs.length; i++) {
         for (const tip of pairs[i].tips || []) {
             if (tips.length >= 3) break outer;
-            if (tip) tips.push({ text: tip, idx: i });
+            if (tip && tip.text) tips.push({ text: tip.text, type: tip.type, idx: i });
         }
     }
     el.innerHTML = `
         <div class="review-tips-label">💡 Tips</div>
         ${tips.length
-            ? `<ul class="practice-tips-list">${tips.map(t => `<li data-idx="${t.idx}">${escapeHtml(t.text)}</li>`).join('')}</ul>`
+            ? `<div class="practice-tips-list">${tips.map(t => `
+                <div class="tip-item" data-idx="${t.idx}">
+                    <span class="tip-type-pill">${tipTypeLabel(t.type)}</span>
+                    <div>${escapeHtml(t.text)}</div>
+                </div>
+            `).join('')}</div>`
             : `<div class="practice-tips-empty">Nothing to flag on this one.</div>`}
     `;
 }

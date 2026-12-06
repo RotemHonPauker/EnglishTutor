@@ -387,9 +387,14 @@ function renderPracticeStep() {
 // pair, shared with transcriptsTab.js's review screen) rather than a
 // reveal toggle — Tips is always the one shown first, reset fresh every step.
 function renderPhraseAnswerHtml(unit) {
-    const tips = Array.isArray(unit.phrase.tips) ? unit.phrase.tips.filter(Boolean) : [];
+    const tips = Array.isArray(unit.phrase.tips) ? unit.phrase.tips.filter(t => t && t.text) : [];
     const tipsHtml = tips.length
-        ? `<ul class="practice-tips-list">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
+        ? `<div class="practice-tips-list">${tips.map(t => `
+            <div class="tip-item">
+                <span class="tip-type-pill">${tipTypeLabel(t.type)}</span>
+                <div>${escapeHtml(t.text)}</div>
+            </div>
+        `).join('')}</div>`
         : `<div class="practice-tips-empty">Nothing to flag on this one.</div>`;
     return `
         <div class="answer-tab-pills" id="practice-answer-toggle">

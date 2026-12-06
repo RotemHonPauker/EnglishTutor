@@ -180,6 +180,20 @@
     padding: 0 6px 8px;
 }
 
+/* In the card's own 💡 view, the category pill sits inline right before the
+   tip's own text (not stacked above it, practice.css's .tip-item default —
+   still stacked in Practice session/Review/Takeaways). Plain inline text
+   flow, not flex, so a wrapped second line stays flush to the left margin
+   instead of indenting under the first line's text. */
+.phrase-card-tips .tip-item {
+    display: block;
+}
+
+.phrase-card-tips .tip-item .tip-type-pill {
+    margin-right: 2px;
+    vertical-align: middle;
+}
+
 .tts-btn {
     display: inline;
     background: none;

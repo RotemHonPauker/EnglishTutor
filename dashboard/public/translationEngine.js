@@ -34,8 +34,10 @@ const translatePhrase = (function () {
         const focuses = Array.isArray(spaceFields.tipFocus) && spaceFields.tipFocus.length
             ? spaceFields.tipFocus
             : Object.keys(TIP_FOCUS_DEFINITIONS);
-        const definitions = focuses.map(f => TIP_FOCUS_DEFINITIONS[f]).filter(Boolean);
-        return `Each tip should be one of: ${definitions.join('; ')}.`;
+        const definitions = focuses
+            .filter(f => TIP_FOCUS_DEFINITIONS[f])
+            .map(f => `"${f}" (${TIP_FOCUS_DEFINITIONS[f]})`);
+        return `Each tip's "type" must be one of: ${definitions.join('; ')}.`;
     }
 
     // Returns { correctedSource, variant1, sentencePairs, slotId }.
@@ -85,7 +87,7 @@ function collectTipsFromSentencePairs(pairs) {
     for (const pair of pairs || []) {
         for (const tip of pair.tips || []) {
             if (tips.length >= 3) return tips;
-            if (tip) tips.push(tip);
+            if (tip && tip.text) tips.push(tip);
         }
     }
     return tips;

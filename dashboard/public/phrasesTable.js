@@ -68,9 +68,14 @@ function renderTable() {
 // Shown/hidden inline inside the card itself (used to be a separate modal —
 // a 💡 tap now just expands this block in place, no overlay).
 function renderPhraseTipsHtml(p) {
-    const tips = Array.isArray(p.tips) ? p.tips.filter(Boolean) : [];
+    const tips = Array.isArray(p.tips) ? p.tips.filter(t => t && t.text) : [];
     return tips.length
-        ? `<ul class="practice-tips-list">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`
+        // The pill sits inline, right before the tip's own text (not above
+        // it) — the text wraps underneath the pill, flush to the left, like
+        // a leading label rather than a separate column (table.css).
+        ? `<div class="practice-tips-list">${tips.map(t => `
+            <div class="tip-item"><span class="tip-type-pill">${tipTypeLabel(t.type)}</span> ${escapeHtml(t.text)}</div>
+        `).join('')}</div>`
         : `<div class="practice-tips-empty">Nothing to flag on this one.</div>`;
 }
 
