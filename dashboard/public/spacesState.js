@@ -109,7 +109,7 @@ function showEditSpaceForm(id) {
             <input id="edit-space-name-input" type="text" maxlength="18" value="${escapeHtml(space.name)}" autocomplete="off" />
         </div>
         <div class="space-create-field">
-            <label class="space-create-label" for="edit-space-about-input">Describe this space</label>
+            <label class="space-create-label" for="edit-space-about-input">Describe this space (in any language)</label>
             <textarea id="edit-space-about-input" rows="6" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in...">${escapeHtml(space.about_this_space || '')}</textarea>
         </div>
         <div class="space-create-field">
@@ -283,7 +283,7 @@ function renderSpaceCreateForm() {
             <input id="new-space-name-input" type="text" maxlength="18" placeholder="Space name" autocomplete="off" />
         </div>
         <div class="space-create-field" id="new-space-about-field">
-            <label class="space-create-label" for="new-space-about-input">Describe this space</label>
+            <label class="space-create-label" for="new-space-about-input">Describe this space (in any language)</label>
             <textarea id="new-space-about-input" rows="6" placeholder="Who's speaking, common topics, terminology, and what style/register the translation should sound in..."></textarea>
         </div>
         <div class="space-create-field" id="new-space-tipfocus-field">

@@ -169,6 +169,7 @@
 .phrase-variant {
     font-size: 1rem;
     color: var(--text-muted);
+    font-weight: 600;
     line-height: 1.4;
 }
 

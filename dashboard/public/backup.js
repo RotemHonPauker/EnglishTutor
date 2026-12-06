@@ -150,15 +150,15 @@ async function handleImportBackupFileSelected(inputEl) {
 function buildInviteMessage() {
     const active = (typeof getActiveSpace === 'function') ? getActiveSpace() : null;
     const targetLanguage = (active && active.target_language) || 'English';
-    return `Meet my new daily companion — Fraza.
+    return `👋 Meet Fraza — my new daily language companion.
 
-I use it to capture the phrases I actually need in everyday life — a quick note, a word lookup, or a hands-free voice recording — so I can start sounding like myself, naturally, in ${targetLanguage}.
+I use it to capture the phrases I actually need — a quick note, a word lookup, or a hands-free voice recording — so I can start sounding like myself in ${targetLanguage}.
 
-Try it: https://rotemhonpauker.github.io/EnglishTutor/
+🔗 Try it: https://rotemhonpauker.github.io/EnglishTutor/
 
-It's free, runs right in your browser, and everything stays on your own device. The only thing you need is your own free Google Gemini API key — the app walks you through creating one — so everything runs through your own private account, with nothing leaking out.
+🆓 Free, runs right in your browser, everything stays on your own device — just needs your own free Google Gemini key (the app walks you through it).
 
-Setup help or questions: https://github.com/rotemhonpauker/EnglishTutor`;
+❓ Setup help: https://github.com/rotemhonpauker/EnglishTutor`;
 }
 
 async function handleCopyInviteClick() {

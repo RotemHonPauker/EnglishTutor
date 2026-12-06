@@ -29,8 +29,8 @@ Break "correctedSource" into its natural sentences or clauses (each at least a f
 ## Step 4: Language-learning tips
 For each entry in "sentencePairs", add a "tips" array of at most 1 short tip — the single most useful thing to flag about producing correct, natural \${targetLanguage} for THIS specific sentence. Every tip must be about \${targetLanguage} itself — never a fact about \${sourceLanguage}, even when something in \${sourceLanguage}'s own grammar is what makes the sentence tricky to translate.
 \${tipsStep}
-The tip must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
-Keep the tip to one short, scannable sentence — aim for under 12 words, a quick note rather than a mini-explanation.
+The tip must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. Never just label a word as "precise", "better", "more natural" or similar without saying why — briefly state what makes it fit this sentence (e.g. what it specifically adds or narrows down compared to an obvious alternative). If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
+Keep the tip to one short, scannable sentence — aim for under 16 words, a quick note rather than a mini-explanation.
 Never comment on the content or meaning of the sentence itself, only on the language.
 
 ## Phrase
@@ -46,7 +46,7 @@ const TRANSLATION_GUIDANCE_TEMPLATE = `Translate into a single natural \${target
 * Do not use dashes anywhere in the translation.
 
 ## Register
-Even when this space's own guidance below asks for a formal or elevated register, the translation must still sound like \${targetLanguage} spoken naturally between people in everyday life — never literary, bookish or written-only phrasing — unless that guidance explicitly asks for literary language.`;
+By default, the translation should sound like \${targetLanguage} spoken naturally between people in everyday life. Match that default unless this space's own guidance above describes a different real-world register for the content itself — written or narrated prose (a story, a book, a script), a formal or professional setting (a work meeting, a letter, a presentation), or any other register distinct from casual everyday speech — in which case write in that register instead, even where it's more elevated, formal, or literary than everyday speech.`;
 
 const DICTIONARY_PROMPT_TEMPLATE = `## Role
 You are a precise \${sourceLanguage}-\${targetLanguage} dictionary.

@@ -22,6 +22,9 @@
     overflow-y: auto;
     flex: 1 1 auto;
     min-height: 0;
+    /* Pushes the scrollbar away from the text instead of sitting flush
+       against it. */
+    padding-right: 8px;
 }
 
 #feedback-modal-scroll > * {
@@ -66,9 +69,10 @@
 }
 
 .feedback-section-label {
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: 0.9375rem;
+    font-weight: 700;
     color: var(--text-2);
+    margin-top: 6px;
 }
 
 #feedback-chip-row {
@@ -141,6 +145,32 @@
     border-color: var(--chip-selected);
     background: rgba(37, 99, 235, 0.18);
     color: var(--accent-text);
+}
+
+/* Checkbox list — "Running into a problem?" / "What brought you here?"
+   options. A vertical list of checkboxes reads clearer for multi-select
+   than wrapped pill buttons, and takes up less vertical room. */
+.feedback-checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.feedback-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 2px;
+    font-size: 0.875rem;
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.feedback-checkbox-row input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
 }
 
 #feedback-free-text {

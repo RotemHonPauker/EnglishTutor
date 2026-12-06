@@ -208,7 +208,10 @@ function renderFeedbackDynamicSection() {
     sectionLabelEl.style.display = '';
     chipsEl.style.display = '';
     chipsEl.innerHTML = feedbackActiveOptionsList.map((label, i) => `
-        <button type="button" class="feedback-chip" data-option-index="${i}" onclick="toggleFeedbackOption(${i})">${label}</button>
+        <label class="feedback-checkbox-row">
+            <input type="checkbox" onchange="toggleFeedbackOption(${i})">
+            <span>${label}</span>
+        </label>
     `).join('');
 
     freeTextLabelEl.textContent = {
@@ -231,14 +234,14 @@ function selectFeedbackReaction(id) {
     renderFeedbackDynamicSection(); // the chip set / free-text label depend on the reaction too
 }
 
+// The checkbox itself already shows checked/unchecked state natively —
+// nothing else to toggle visually here, unlike the old button-chip version.
 function toggleFeedbackOption(index) {
     if (feedbackSelectedOptions.has(index)) {
         feedbackSelectedOptions.delete(index);
     } else {
         feedbackSelectedOptions.add(index);
     }
-    const btn = document.querySelector(`#feedback-problem-chips .feedback-chip[data-option-index="${index}"]`);
-    if (btn) btn.classList.toggle('selected', feedbackSelectedOptions.has(index));
 }
 
 function submitFeedback() {

@@ -265,8 +265,9 @@ button.danger:hover { background: #b91c1c; }
 }
 
 .global-recording-overlay-hint {
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
 }
 
 /* Shared mode toggle; also reused unwrapped for standalone action-button
