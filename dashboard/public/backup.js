@@ -115,18 +115,27 @@ async function handleExportBackupClick() {
     }
 }
 
-async function handleImportBackupFileSelected(inputEl) {
-    const statusEl = document.getElementById('backup-import-status');
+// Opens the shared delete-confirmation modal (phrasesTable.js), its button
+// relabeled "Continue" since this isn't a delete — the actual import happens
+// in confirmDelete()'s 'backup-import' branch, via runBackupImport below.
+function handleImportBackupFileSelected(inputEl) {
     const file = inputEl.files && inputEl.files[0];
     inputEl.value = '';
     if (!file) return;
 
-    const confirmed = confirm(
+    pendingDeleteId = null;
+    pendingDeleteType = 'backup-import';
+    pendingDeleteExtra = file;
+    document.getElementById('delete-modal-text').textContent =
         'Importing will overwrite any existing data that shares an ID with this backup. ' +
-        'This is meant for restoring into a fresh install, not merging two devices. Continue?'
-    );
-    if (!confirmed) return;
+        'This is meant for restoring into a fresh install, not merging two devices. Continue?';
+    const confirmBtn = document.getElementById('delete-modal-confirm-btn');
+    if (confirmBtn) confirmBtn.textContent = 'Continue';
+    document.getElementById('delete-modal-overlay').style.display = 'flex';
+}
 
+async function runBackupImport(file) {
+    const statusEl = document.getElementById('backup-import-status');
     if (statusEl) {
         statusEl.textContent = 'Importing...';
         statusEl.classList.remove('error');

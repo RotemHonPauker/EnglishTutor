@@ -77,8 +77,31 @@
     letter-spacing: 0.05em;
 }
 
-.session-report-conclusion .tip-type-pill {
-    margin-bottom: 2px;
+/* The date and the ✕ (one conclusion = one card now, sessionReportsView.js)
+   share a row at the very top of the card, instead of the ✕ sitting down by
+   the pill. */
+.session-report-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.session-report-conclusion-close {
+    background: none;
+    border: none;
+    color: var(--text-2);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 6px;
+    margin: -4px -6px -4px 0;
+    border-radius: 6px;
+}
+
+.session-report-conclusion-close:hover {
+    background: var(--surface-2);
+    color: var(--text);
 }
 
 .session-report-conclusion-text {

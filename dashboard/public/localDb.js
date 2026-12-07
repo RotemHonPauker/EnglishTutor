@@ -745,3 +745,17 @@ async function saveSessionReport(conclusions) {
 
     return row;
 }
+
+// Removes one conclusion from a saved report by its index. If that was the
+// report's only conclusion, the whole report is deleted rather than left
+// empty.
+async function removeSessionReportConclusion(reportId, index) {
+    const report = await idbGet('session_reports', reportId);
+    if (!report) return;
+    report.conclusions.splice(index, 1);
+    if (report.conclusions.length) {
+        await idbPut('session_reports', report);
+    } else {
+        await idbDelete('session_reports', reportId);
+    }
+}

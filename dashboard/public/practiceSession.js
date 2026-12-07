@@ -222,6 +222,9 @@ function startRandomRoutinePractice() {
 // No longer used to build practice units (see buildPhraseUnits above) — kept
 // as transcriptsTab.js's fallback (pairsFromTranslation) for a cached
 // translation that predates Gemini's own sentencePairs alignment.
+// MIN_WORDS_PER_SENTENCE_UNIT, countWords and mergeShortSentencePairs are
+// shared from translationEngine.js (loaded first), so the same fold-in rule
+// applies here too.
 
 // Splits on ".", "?" or "!", keeping the punctuation. Falls back to the
 // whole text as one "sentence" if nothing matches.
@@ -229,14 +232,6 @@ function splitIntoSentenceUnits(text) {
     if (!text) return [''];
     const parts = (text.match(/[^.!?]+[.!?]*/g) || [text]).map(s => s.trim()).filter(Boolean);
     return parts.length ? parts : [text.trim()];
-}
-
-// A fragment this short gets folded into its neighbor rather than stand
-// alone as its own unit. Measured in words, not characters.
-const MIN_WORDS_PER_SENTENCE_UNIT = 6;
-
-function countWords(text) {
-    return (text || '').trim().split(/\s+/).filter(Boolean).length;
 }
 
 // Pairs the source sentences with the translation's sentences, one-to-one by
@@ -254,36 +249,6 @@ function buildPhraseSentencePairs(phrase) {
         pairs.push({ source: pick(sourceParts), target1: pick(target1Parts) });
     }
     return mergeShortSentencePairs(pairs);
-}
-
-function combineSentencePairs(a, b) {
-    return {
-        source: [a.source, b.source].filter(Boolean).join(' '),
-        target1: [a.target1, b.target1].filter(Boolean).join(' ')
-    };
-}
-
-// Merges a too-short pair forward into its neighbor (backward only at the
-// very end), judged by the source's word count. Re-checks each merged
-// result so several short fragments in a row still end up combined.
-function mergeShortSentencePairs(pairs) {
-    const merged = [...pairs];
-    let i = 0;
-    while (i < merged.length && merged.length > 1) {
-        if (countWords(merged[i].source) >= MIN_WORDS_PER_SENTENCE_UNIT) {
-            i++;
-            continue;
-        }
-        if (i < merged.length - 1) {
-            merged[i] = combineSentencePairs(merged[i], merged[i + 1]);
-            merged.splice(i + 1, 1);
-        } else {
-            merged[i - 1] = combineSentencePairs(merged[i - 1], merged[i]);
-            merged.splice(i, 1);
-            i--;
-        }
-    }
-    return merged;
 }
 
 // A card is always exactly one practice unit, shown whole — cards are kept
@@ -603,7 +568,7 @@ async function generateAndSaveSessionReport() {
     const spaceId = activeSpaceId;
     try {
         const conclusions = await generateSessionReport(corrections, spaceId);
-        if (conclusions.length) await saveSessionReport(conclusions);
+        const savedReport = conclusions.length ? await saveSessionReport(conclusions) : null;
 
         const area = document.getElementById('practice-report-card-area');
         if (!area) {
@@ -614,7 +579,7 @@ async function generateAndSaveSessionReport() {
             return;
         }
         if (conclusions.length) {
-            area.innerHTML = `<div class="practice-report-card-label">📜 Takeaways</div>${conclusions.map(renderConclusionHtml).join('')}`;
+            area.innerHTML = `<div class="practice-report-card-label">📜 Takeaways</div>${conclusions.map((c, i) => renderConclusionHtml(c, savedReport.id, i)).join('')}`;
             // Shown right here — the button doesn't need to flag it too.
             if (typeof markTakeawaysViewed === 'function') markTakeawaysViewed();
         } else {

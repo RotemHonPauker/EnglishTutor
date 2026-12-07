@@ -79,10 +79,21 @@ function renderSessionReportsList(reports) {
         return;
     }
 
-    list.innerHTML = reports.map(report => `
+    list.innerHTML = reports.map(report => report.conclusions.map((c, i) => `
         <div class="session-report-card">
-            <div class="session-report-date">${sessionReportDateLabel(report.created_at)}</div>
-            ${report.conclusions.map(renderConclusionHtml).join('')}
+            <div class="session-report-card-top">
+                <div class="session-report-date">${sessionReportDateLabel(report.created_at)}</div>
+                <button class="session-report-conclusion-close" onclick="removeConclusion('${report.id}', ${i})">✕</button>
+            </div>
+            ${renderConclusionHtml(c)}
         </div>
-    `).join('');
+    `).join('')).join('');
+}
+
+function removeConclusion(reportId, index) {
+    pendingDeleteId = reportId;
+    pendingDeleteType = 'session-report-conclusion';
+    pendingDeleteExtra = index;
+    document.getElementById('delete-modal-text').textContent = 'Delete this takeaway? This can\'t be undone.';
+    document.getElementById('delete-modal-overlay').style.display = 'flex';
 }

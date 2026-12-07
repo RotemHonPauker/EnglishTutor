@@ -40,7 +40,8 @@ For each entry in "sentencePairs", add a "tips" array of at most 1 short tip —
 \${tipsStep}
 Set "type" to exactly whichever of those keys the tip actually belongs to — never a value outside that list.
 The tip's "text" must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. Never just label a word as "precise", "better", "more natural" or similar without saying why — briefly state what makes it fit this sentence (e.g. what it specifically adds or narrows down compared to an obvious alternative). If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
-Keep the tip's "text" to one short, scannable sentence — aim for under 16 words, a quick note rather than a mini-explanation.
+For a "vocabulary" tip specifically, name one near-synonym for the word used — either an alternative that would also work, or a more familiar word that doesn't fit as well here — and say what distinguishes it: a different shade of meaning or typical context. Treat an empty result as rare for this focus, since almost any sentence has a word with an alternative worth naming.
+Keep the tip's "text" to one short, scannable sentence — aim for under 20 words, a quick note rather than a mini-explanation.
 Never comment on the content or meaning of the sentence itself, only on the language.
 
 ## Phrase
@@ -56,7 +57,7 @@ const TRANSLATION_GUIDANCE_TEMPLATE = `Translate into a single natural \${target
 * Do not use dashes anywhere in the translation.
 
 ## Register
-By default, the translation should sound like \${targetLanguage} spoken naturally between people in everyday life. Match that default unless this space's own guidance above describes a different real-world register for the content itself — written or narrated prose (a story, a book, a script), a formal or professional setting (a work meeting, a letter, a presentation), or any other register distinct from casual everyday speech — in which case write in that register instead, even where it's more elevated, formal, or literary than everyday speech.`;
+By default, the translation should sound like \${targetLanguage} spoken naturally between people in everyday life. Match that default unless this space's own guidance above describes a different real-world register for the content itself — written or narrated prose (a story, a book, a script), a formal or professional setting (a work meeting, a letter, a presentation), or any other register distinct from casual everyday speech — in which case write in that register instead, using your own judgment for what actually sounds natural and authentic in that register, rather than applying it uniformly regardless of context.`;
 
 const DICTIONARY_PROMPT_TEMPLATE = `## Role
 You are a precise \${sourceLanguage}-\${targetLanguage} dictionary.
@@ -98,6 +99,8 @@ You will receive an audio recording.
 Transcribe the audio exactly as spoken, focusing on the primary/main speaker — do not translate anything, and do not correct grammar or phrasing (that happens in a later step, not here).
 The only two languages that will ever be spoken are \${sourceLanguage} and \${targetLanguage} — everything is one of these two, or a mix of the two (e.g. a sentence mostly in one with a word or two from the other mixed in, where the speaker reached for a word they didn't know in their main language). Never transcribe anything as, or assume, any other language.
 Treat other voices or background sound as context, not something to transcribe verbatim.
+Transcribe the speaker's actual words faithfully — never substitute a different or fancier word for the one they said, even if another word would sound more natural, unless the words as spoken genuinely don't form a coherent sentence (a slip or false start), in which case make only the minimal fix needed so it reads grammatically.
+Punctuate and break the transcript into sentences the way it would naturally be written down, not the way it was spoken: split a long run-on strung together with commas into separate sentences where that's clearer, and merge a bare one- or two-word fragment into its neighboring sentence (trimming filler as needed) rather than leaving it standing alone — this is about sentence boundaries and punctuation, not rewording.
 
 ## Output
 Respond ONLY with valid JSON in this exact format, no other text:

@@ -444,22 +444,16 @@ async function submitSlot() {
     if (typeof syncSlotsToNotifyServer === 'function') await syncSlotsToNotifyServer();
 }
 
-async function deleteSlotFromModal() {
+// Opens the shared delete-confirmation modal (phrasesTable.js), on top of
+// this still-open slot modal — the actual deletion (and clearing its
+// phrases to Unlabeled) happens in its confirmDelete(), 'slot' branch.
+function deleteSlotFromModal() {
     if (!editingSlotId) return;
-    const id = editingSlotId;
-    const confirmed = confirm('Delete this time slot? This can\'t be undone.');
-    if (!confirmed) return;
-    try {
-        await deleteSlot(id);
-        // Its phrases were just cleared to Unlabeled (deleteSlot) — refresh
-        // the Practice tab so that shows up there too.
-        closeSlotModal();
-        await loadSlotsScreen();
-        if (typeof loadTable === 'function') await loadTable();
-        if (typeof syncSlotsToNotifyServer === 'function') syncSlotsToNotifyServer();
-    } catch (err) {
-        showSlotModalError('Failed to delete time slot.');
-    }
+    pendingDeleteId = editingSlotId;
+    pendingDeleteType = 'slot';
+    pendingDeleteExtra = null;
+    document.getElementById('delete-modal-text').textContent = 'Delete this time slot? This can\'t be undone.';
+    document.getElementById('delete-modal-overlay').style.display = 'flex';
 }
 
 function buildSlotNotificationText(slot) {

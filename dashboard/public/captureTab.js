@@ -384,10 +384,34 @@ let editPickerSentences = [];
 let editPickerSelected = new Set();
 
 // Best-effort re-split on punctuation — the original per-sentence
-// breakdown isn't kept once saved, so this won't always be exact.
+// breakdown isn't kept once saved, so this won't always be exact. Folds any
+// fragment shorter than MIN_WORDS_PER_SENTENCE_UNIT (translationEngine.js)
+// into its neighbor, same rule as the regular translation flow, so editing
+// doesn't present oddly-short fragments to pick from.
 function splitIntoSentences(text) {
     const matches = (text || '').match(/[^.!?]+[.!?]*/g) || [];
-    return matches.map(s => s.trim()).filter(Boolean);
+    const parts = matches.map(s => s.trim()).filter(Boolean);
+    return mergeShortTextSentences(parts);
+}
+
+function mergeShortTextSentences(sentences) {
+    const merged = [...sentences];
+    let i = 0;
+    while (i < merged.length && merged.length > 1) {
+        if (countWords(merged[i]) >= MIN_WORDS_PER_SENTENCE_UNIT) {
+            i++;
+            continue;
+        }
+        if (i < merged.length - 1) {
+            merged[i] = `${merged[i]} ${merged[i + 1]}`;
+            merged.splice(i + 1, 1);
+        } else {
+            merged[i - 1] = `${merged[i - 1]} ${merged[i]}`;
+            merged.splice(i, 1);
+            i--;
+        }
+    }
+    return merged;
 }
 
 function setCaptureFooterMode(mode) {

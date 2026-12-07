@@ -129,7 +129,6 @@
     gap: 10px;
 }
 
-#delete-modal-overlay,
 #slot-picker-modal-overlay,
 #space-picker-modal-overlay,
 #space-create-modal-overlay,
@@ -142,6 +141,20 @@
     inset: 0;
     background: var(--overlay);
     z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Higher than every other modal overlay (z-index 100, this file/slots.css) —
+   this one can open on top of an already-open modal (e.g. deleting a time
+   slot from within its own edit modal), so it must always win. */
+#delete-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 200;
     display: flex;
     align-items: center;
     justify-content: center;

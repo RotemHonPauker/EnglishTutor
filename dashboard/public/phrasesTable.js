@@ -143,8 +143,17 @@ async function playPhraseAudio(phraseId, btnEl) {
     }
 }
 
+// Shared by every destructive confirmation in the app — this one modal,
+// opened by deletePhraseRow (below), deleteDictionaryRow (dictionary.js),
+// handleEmptyArchiveClick (archive.js), deleteSlotFromModal (slots.js),
+// removeConclusion (sessionReportsView.js) and handleImportBackupFileSelected
+// (backup.js), each setting these before showing #delete-modal-overlay.
+// pendingDeleteExtra carries a second piece of data some types need —
+// session-report-conclusion's index within its report, or backup-import's
+// File object — unused by every other type.
 let pendingDeleteId = null;
-let pendingDeleteType = 'phrase'; // 'phrase' | 'dictionary'
+let pendingDeleteType = 'phrase'; // 'phrase' | 'dictionary' | 'archive-empty' | 'slot' | 'session-report-conclusion' | 'backup-import'
+let pendingDeleteExtra = null;
 
 function editPhraseRow(id) {
     const phrase = allPhrases.find(p => p.id === id);
@@ -179,28 +188,66 @@ function deletePhraseRow(id) {
 
 function closeDeleteModal() {
     pendingDeleteId = null;
+    pendingDeleteExtra = null;
+    // Reset in case backup-import's opener changed it to "Continue".
+    const confirmBtn = document.getElementById('delete-modal-confirm-btn');
+    if (confirmBtn) confirmBtn.textContent = 'Delete';
     document.getElementById('delete-modal-overlay').style.display = 'none';
 }
 
-// Handles both phrase and dictionary-entry deletion (see deleteDictionaryRow
-// in dictionary.js, which opens the same modal with pendingDeleteType set).
+// Handles every destructive confirmation that opens this shared modal — see
+// the pendingDeleteType comment above for the full list of openers.
 async function confirmDelete() {
-    if (!pendingDeleteId) return;
-    const id = pendingDeleteId;
     const type = pendingDeleteType;
+    const noIdNeeded = type === 'archive-empty' || type === 'backup-import';
+    if (!noIdNeeded && !pendingDeleteId) return;
+    const id = pendingDeleteId;
+    const extra = pendingDeleteExtra;
     try {
         if (type === 'dictionary') {
             await deleteDictionaryEntry(id);
             if (typeof deleteTtsBlobForDictionaryEntry === 'function') await deleteTtsBlobForDictionaryEntry(id);
+            closeDeleteModal();
+            await loadTable();
+        } else if (type === 'archive-empty') {
+            const deleted = await emptyArchive();
+            for (const pid of deleted.phraseIds) await deleteTtsBlobsForPhrase(pid);
+            for (const did of deleted.dictionaryIds) {
+                if (typeof deleteTtsBlobForDictionaryEntry === 'function') await deleteTtsBlobForDictionaryEntry(did);
+            }
+            archivedItemsCache = [];
+            closeDeleteModal();
+            renderArchiveList();
+            await loadTable();
+        } else if (type === 'slot') {
+            await deleteSlot(id);
+            closeDeleteModal();
+            closeSlotModal();
+            await loadSlotsScreen();
+            if (typeof loadTable === 'function') await loadTable();
+            if (typeof syncSlotsToNotifyServer === 'function') syncSlotsToNotifyServer();
+        } else if (type === 'session-report-conclusion') {
+            await removeSessionReportConclusion(id, extra);
+            closeDeleteModal();
+            renderSessionReportsList(await getSessionReports());
+        } else if (type === 'backup-import') {
+            closeDeleteModal();
+            await runBackupImport(extra);
         } else {
             await deletePhrase(id);
             await deleteTtsBlobsForPhrase(id);
+            closeDeleteModal();
+            await loadTable();
         }
-        closeDeleteModal();
-        await loadTable();
     } catch (err) {
         closeDeleteModal();
-        alert(type === 'dictionary' ? 'Failed to delete word' : 'Failed to delete phrase');
+        const messages = {
+            dictionary: 'Failed to delete word',
+            'archive-empty': 'Failed to empty the archive',
+            slot: 'Failed to delete time slot',
+            'session-report-conclusion': 'Failed to delete takeaway'
+        };
+        alert(messages[type] || 'Failed to delete phrase');
     }
 }
 

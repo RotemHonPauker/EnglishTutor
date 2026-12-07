@@ -61,24 +61,15 @@ async function restoreArchiveItem(kind, id) {
     }
 }
 
-async function handleEmptyArchiveClick() {
+// Opens the shared delete-confirmation modal (phrasesTable.js) — the actual
+// emptying happens in its confirmDelete(), 'archive-empty' branch.
+function handleEmptyArchiveClick() {
     if (!archivedItemsCache.length) return;
     const count = archivedItemsCache.length;
-    const confirmed = confirm(`Permanently delete all ${count} archived item${count === 1 ? '' : 's'}? This can't be undone.`);
-    if (!confirmed) return;
-
-    try {
-        const deleted = await emptyArchive();
-        for (const id of deleted.phraseIds) {
-            await deleteTtsBlobsForPhrase(id);
-        }
-        for (const id of deleted.dictionaryIds) {
-            if (typeof deleteTtsBlobForDictionaryEntry === 'function') await deleteTtsBlobForDictionaryEntry(id);
-        }
-        archivedItemsCache = [];
-        renderArchiveList();
-        await loadTable();
-    } catch (err) {
-        alert('Failed to empty the archive');
-    }
+    pendingDeleteId = null;
+    pendingDeleteType = 'archive-empty';
+    pendingDeleteExtra = null;
+    document.getElementById('delete-modal-text').textContent =
+        `Permanently delete all ${count} archived item${count === 1 ? '' : 's'}? This can't be undone.`;
+    document.getElementById('delete-modal-overlay').style.display = 'flex';
 }

@@ -71,12 +71,55 @@ const translatePhrase = (function () {
             correctedSource: result.correctedSource,
             variant1: result.variant1,
             // Gemini's own alignment (promptTemplates.js's Step 3), each pair
-            // carrying its own up-to-3 language-learning tips (Step 4).
-            sentencePairs: Array.isArray(result.sentencePairs) ? result.sentencePairs : [],
+            // carrying its own up-to-3 language-learning tips (Step 4) —
+            // merged to fold any too-short fragment into its neighbor, same
+            // rule as everywhere else sentences get split.
+            sentencePairs: mergeShortSentencePairs(Array.isArray(result.sentencePairs) ? result.sentencePairs : []),
             slotId
         };
     };
 })();
+
+// A fragment this short gets folded into its neighbor rather than stand
+// alone as its own sentence unit. Measured in words, not characters. Shared
+// by translatePhrase below (the regular flow), captureTab.js's edit-sentence
+// picker, and practiceSession.js's legacy fallback for a cached translation
+// that predates Gemini's own sentencePairs alignment.
+const MIN_WORDS_PER_SENTENCE_UNIT = 6;
+
+function countWords(text) {
+    return (text || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+// Merges a too-short pair forward into its neighbor (backward only at the
+// very end), judged by the source's word count — re-checks each merged
+// result so several short fragments in a row still end up combined. Tips
+// are pooled together (capped at 3, same as collectTipsFromSentencePairs)
+// since a merged pair now covers more than one original sentence.
+function mergeShortSentencePairs(pairs) {
+    const merged = [...pairs];
+    let i = 0;
+    while (i < merged.length && merged.length > 1) {
+        if (countWords(merged[i].source) >= MIN_WORDS_PER_SENTENCE_UNIT) {
+            i++;
+            continue;
+        }
+        const combine = (a, b) => ({
+            source: [a.source, b.source].filter(Boolean).join(' '),
+            target1: [a.target1, b.target1].filter(Boolean).join(' '),
+            tips: [...(a.tips || []), ...(b.tips || [])].slice(0, 3)
+        });
+        if (i < merged.length - 1) {
+            merged[i] = combine(merged[i], merged[i + 1]);
+            merged.splice(i + 1, 1);
+        } else {
+            merged[i - 1] = combine(merged[i - 1], merged[i]);
+            merged.splice(i, 1);
+            i--;
+        }
+    }
+    return merged;
+}
 
 // Pools a card's up-to-3 tips from the sentence pairs that make it up — a
 // single-sentence phrase just gets that one sentence's own tips, a
