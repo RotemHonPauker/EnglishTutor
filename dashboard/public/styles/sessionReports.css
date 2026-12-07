@@ -104,15 +104,29 @@
     color: var(--text);
 }
 
+/* Indented the same amount as .session-report-words below, so a plain
+   (bulletless) grammar note lines up with where the text starts in a
+   bulleted vocabulary/idioms note, not with its bullet. Same 1rem font-size
+   as that one too, for consistency across all three conclusion types. */
 .session-report-conclusion-text {
-    font-size: 0.875rem;
+    padding-inline-start: 18px;
+    font-size: 1rem;
     line-height: 1.4;
 }
 
 .session-report-words {
     margin: 0;
     padding-inline-start: 18px;
-    font-size: 0.875rem;
+}
+
+/* Set explicitly on the <li> too: with only the <ul> styled, base.css's
+   `* { font-size: 16px }` would set it directly on each <li> anyway (the
+   universal selector matches it, not just the <ul>), and a direct match
+   like that beats inheriting from the <ul> regardless of specificity —
+   better to say 16px on purpose here than rely on that. */
+.session-report-words,
+.session-report-words li {
+    font-size: 1rem;
     line-height: 1.4;
 }
 

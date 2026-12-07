@@ -75,25 +75,19 @@ Backup (in the Setup tab) is how you carry everything over when switching device
 ## 📱 Screenshots
 
 <p align="center">
-  <img src="screenshots/Screenshot_spaces_list.jpg" width="23%" />
-  <img src="screenshots/Screenshot_spaces_progression.jpg" width="23%" />
-  <img src="screenshots/Screenshot_spaces_bridge.jpg" width="23%" />
-  <img src="screenshots/Screenshot_add_recording.jpg" width="23%" />
+  <img src="screenshots/1-new-space.jpeg" width="200">
+  <img src="screenshots/2-spaces-list.jpeg" width="200">
+  <img src="screenshots/3-new-slot.jpeg" width="200">
+  <img src="screenshots/4-slots-list.jpeg" width="200">
+  <img src="screenshots/5-reminder.jpeg" width="200">
+  <img src="screenshots/6-recording.jpeg" width="200">
+  <img src="screenshots/7-transcript.jpeg" width="200">
+  <img src="screenshots/8-cards.jpeg" width="200">
+  <img src="screenshots/9-practice.jpeg" width="200">
+  <img src="screenshots/10-takeaways.jpeg" width="200">
+  <img src="screenshots/11-setup.jpeg" width="200">
+  <img src="screenshots/12-feedback.jpeg" width="200">
 </p>
-<p align="center">
-  <img src="screenshots/Screenshot_add_transcript.jpg" width="23%" />
-  <img src="screenshots/Screenshot_add_type.jpg" width="23%" />
-  <img src="screenshots/Screenshot_practice_cards.jpg" width="23%" />
-  <img src="screenshots/Screenshot_practice_filter.jpg" width="23%" />
-</p>
-<p align="center">
-  <img src="screenshots/Screenshot_practice_dictionary.jpg" width="23%" />
-  <img src="screenshots/Screenshot_analysis.jpg" width="23%" />
-  <img src="screenshots/Screenshot_setup_rules.jpg" width="23%" />
-  <img src="screenshots/Screenshot_setup_tags.jpg" width="23%" />
-</p>
-
-> These screenshots are from an earlier version of the app and haven't been retaken since the redesign described below
 
 ---
 
