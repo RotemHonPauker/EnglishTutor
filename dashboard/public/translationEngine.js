@@ -37,7 +37,25 @@ const translatePhrase = (function () {
         const definitions = focuses
             .filter(f => TIP_FOCUS_DEFINITIONS[f])
             .map(f => `"${f}" (${TIP_FOCUS_DEFINITIONS[f]})`);
-        return `Each tip's "type" must be one of: ${definitions.join('; ')}.`;
+        let step = `Each tip's "type" must be one of: ${definitions.join('; ')}.`;
+
+        // Only mentioned at all when vocabulary is actually one of the
+        // active focuses — otherwise this has no business shaping the
+        // output, and used to bias the model toward "vocabulary" even when
+        // it wasn't an allowed type.
+        if (focuses.includes('vocabulary')) {
+            step += ` For a "vocabulary" tip specifically, name one near-synonym for the word used — either an alternative that would also work, or a more familiar word that doesn't fit as well here — and say what distinguishes it: a different shade of meaning or typical context. Treat an empty result as rare for this focus, since almost any sentence has a word with an alternative worth naming.`;
+        }
+
+        // With more than one focus active, vocabulary's "almost always has
+        // something" nature (above) would otherwise crowd out a real
+        // grammar or idiom point just because it's the easier one to find —
+        // push back on that instead of letting it win by default.
+        if (focuses.length > 1) {
+            step += ` Don't default to whichever of these is easiest to satisfy for a given sentence — actively check this sentence against every active focus and pick whichever one it genuinely best fits, so across many sentences the tips end up reasonably spread across all of them, not dominated by one.`;
+        }
+
+        return step;
     }
 
     // Returns { correctedSource, variant1, sentencePairs, slotId }.
@@ -93,9 +111,12 @@ function countWords(text) {
 
 // Merges a too-short pair forward into its neighbor (backward only at the
 // very end), judged by the source's word count — re-checks each merged
-// result so several short fragments in a row still end up combined. Tips
-// are pooled together (capped at 3, same as collectTipsFromSentencePairs)
-// since a merged pair now covers more than one original sentence.
+// result so several short fragments in a row still end up combined. A
+// merged pair is still just one sentence unit as far as a card is concerned
+// (collectTipsFromSentencePairs), so it keeps only one tip too — the longer
+// original sentence's, since it's the substantial one (that's exactly why
+// the other one was too short to stand on its own); falls back to the
+// shorter one's tip if the longer one didn't have one.
 function mergeShortSentencePairs(pairs) {
     const merged = [...pairs];
     let i = 0;
@@ -104,11 +125,15 @@ function mergeShortSentencePairs(pairs) {
             i++;
             continue;
         }
-        const combine = (a, b) => ({
-            source: [a.source, b.source].filter(Boolean).join(' '),
-            target1: [a.target1, b.target1].filter(Boolean).join(' '),
-            tips: [...(a.tips || []), ...(b.tips || [])].slice(0, 3)
-        });
+        const combine = (a, b) => {
+            const anchor = countWords(a.source) >= countWords(b.source) ? a : b;
+            const fallback = anchor === a ? b : a;
+            return {
+                source: [a.source, b.source].filter(Boolean).join(' '),
+                target1: [a.target1, b.target1].filter(Boolean).join(' '),
+                tips: (anchor.tips && anchor.tips.length ? anchor.tips : (fallback.tips || [])).slice(0, 1)
+            };
+        };
         if (i < merged.length - 1) {
             merged[i] = combine(merged[i], merged[i + 1]);
             merged.splice(i + 1, 1);

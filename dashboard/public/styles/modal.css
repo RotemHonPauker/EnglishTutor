@@ -147,14 +147,18 @@
     padding: 20px;
 }
 
-/* Higher than every other modal overlay (z-index 100, this file/slots.css) —
-   this one can open on top of an already-open modal (e.g. deleting a time
-   slot from within its own edit modal), so it must always win. */
+/* Every other modal overlay in the app sits at z-index 100 (this file,
+   archive.css, sessionReports.css, tabs.css, slots.css, practice.css) — none
+   of them ever opens on top of another, so they can all share one layer.
+   This one is the exception: it can open on top of an already-open modal
+   (deleting a time slot from within its own edit modal, emptying the
+   archive from within the Archive modal, or a takeaway from within the
+   Takeaways modal), so it just needs to be one layer above that shared 100. */
 #delete-modal-overlay {
     position: fixed;
     inset: 0;
     background: var(--overlay);
-    z-index: 200;
+    z-index: 101;
     display: flex;
     align-items: center;
     justify-content: center;

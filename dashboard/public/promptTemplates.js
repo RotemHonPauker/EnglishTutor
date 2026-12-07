@@ -40,7 +40,6 @@ For each entry in "sentencePairs", add a "tips" array of at most 1 short tip —
 \${tipsStep}
 Set "type" to exactly whichever of those keys the tip actually belongs to — never a value outside that list.
 The tip's "text" must point to a specific word or phrase actually used in this sentence's own \${targetLanguage} translation (quote or name it), and must add something the learner can't already tell just by reading that translation — a fact about it, not a restatement or explanation of what it means. Never just label a word as "precise", "better", "more natural" or similar without saying why — briefly state what makes it fit this sentence (e.g. what it specifically adds or narrows down compared to an obvious alternative). If this sentence genuinely has nothing that specific and non-obvious to flag, in the style the chosen focus calls for, leave its "tips" array empty rather than forcing one.
-For a "vocabulary" tip specifically, name one near-synonym for the word used — either an alternative that would also work, or a more familiar word that doesn't fit as well here — and say what distinguishes it: a different shade of meaning or typical context. Treat an empty result as rare for this focus, since almost any sentence has a word with an alternative worth naming.
 Keep the tip's "text" to one short, scannable sentence — aim for under 20 words, a quick note rather than a mini-explanation.
 Never comment on the content or meaning of the sentence itself, only on the language.
 
