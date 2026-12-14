@@ -34,7 +34,7 @@ async function checkAndCelebrateDailyGoal() {
     }
 }
 
-const DAILY_GOAL_ANIMATION_MS = 1000; // matches celebration.css's daily-goal-drain duration
+const DAILY_GOAL_ANIMATION_MS = 1600; // matches celebration.css's daily-goal-spin-settle duration
 
 function playDailyGoalCelebration() {
     const overlay = document.getElementById('daily-goal-celebration-overlay');

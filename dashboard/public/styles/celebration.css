@@ -1,6 +1,6 @@
 /* celebration.css — the daily-goal "well done" animation (celebration.js).
-   The app icon spins down into a point, like water draining — fast, then
-   gone, so it never lingers in the way. */
+   The app icon spins fast like a top, slows to a stop, then fades away —
+   quick, so it never lingers in the way. */
 #daily-goal-celebration-overlay {
     position: fixed;
     inset: 0;
@@ -15,17 +15,25 @@
     width: min(85vw, 320px); /* starts almost filling the screen */
     height: auto; /* keeps the logo's own (taller-than-wide) proportions */
     opacity: 0;
+    /* Spins around where the logo's own horizontal and vertical strokes
+       meet, not the image's geometric center — percentages are of
+       loading.svg's own viewBox (305x412), computed from where those two
+       paths actually cross. */
+    transform-origin: 32.8% 18.6%;
 }
 
 #daily-goal-celebration-overlay.playing img {
-    /* linear, not eased — a non-linear curve restarts its own
-       slow-then-fast ramp at every keyframe stop, which reads as a stutter
-       right at the 60% mark. Linear keeps the shrink/spin at one constant
-       speed start to finish. */
-    animation: daily-goal-drain 1s linear forwards;
+    /* Spins fast like a top set spinning on its axis, slows down smoothly
+       under its own "friction" until it comes to a full stop, then — once
+       still — fades away. */
+    animation: daily-goal-spin-settle 1.6s forwards;
 }
 
-@keyframes daily-goal-drain {
-    0% { transform: scale(1) rotate(0deg); opacity: 1; }
-    100% { transform: scale(0.05) rotate(900deg); opacity: 0; }
+@keyframes daily-goal-spin-settle {
+    /* This timing-function governs the spin phase only (0% to 70%): a
+       strong ease-out so it reads as natural deceleration, not a linear
+       slowdown or a bouncy wobble. */
+    0%   { transform: rotate(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.13, 0.78, 0.3, 1); }
+    70%  { transform: rotate(1080deg); opacity: 1; }
+    100% { transform: rotate(1080deg); opacity: 0; }
 }
