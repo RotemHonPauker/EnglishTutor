@@ -136,6 +136,7 @@
 #move-phrase-modal-overlay,
 #mode-mismatch-modal-overlay,
 #weekend-days-modal-overlay,
+#reminder-help-modal-overlay,
 #feedback-modal-overlay {
     position: fixed;
     inset: 0;
@@ -179,9 +180,50 @@
 
 #slot-picker-modal,
 #move-phrase-modal,
-#feedback-modal {
+#feedback-modal,
+#reminder-help-modal {
     max-height: 80vh;
     overflow-y: auto;
+}
+
+/* ===== Reminder-help modal (Schedule tab) ===== */
+
+/* This modal's footer holds just the one (now two-line) button, not a
+   Cancel/Save pair like other modals' footers — centered reads better
+   than flex-end pinning it to one side on its own. */
+#reminder-help-modal .modal-footer {
+    justify-content: center;
+}
+
+.reminder-help-intro {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* The one step that happens in the app, not in the phone's settings —
+   set apart from the numbered list above it (which ends once Android's
+   own settings are done) so it doesn't read as just one more bullet to
+   skim past. */
+.reminder-help-outro {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Same text size/color/rhythm as the intro above it — just a numbered
+   checklist instead of a paragraph, same content as the README's
+   "Reminders, and what leaves this device" section. */
+#reminder-help-steps {
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .tag-name {

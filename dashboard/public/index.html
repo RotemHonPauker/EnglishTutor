@@ -160,8 +160,13 @@
                     🔕 Notifications are blocked in this browser — your time slots are set, but won't actually notify you until you allow notifications for this site in your browser settings.
                 </div>
                 <div id="schedule-daily-cap-note" class="schedule-daily-cap-note">
-                    🎯 Reminders stop for the rest of the day once you've recorded 7 minutes total.
+                    🎯 Notifications stop for the rest of the day once you've recorded 7 minutes total.
                 </div>
+                <div class="mode-toggle">
+                    <button type="button" id="test-notification-btn" class="mode-toggle-btn schedule-secondary-btn" onclick="sendTestNotification()">🔔 Test</button>
+                    <button type="button" class="mode-toggle-btn schedule-secondary-btn" onclick="openReminderHelpModal()">❓ Help</button>
+                </div>
+                <span id="test-notification-status" class="backup-status"></span>
                 <div id="slots-list"></div>
             </div>
         </div>
@@ -373,6 +378,28 @@
     </div>
 </div>
 
+<div id="reminder-help-modal-overlay" style="display:none">
+    <div id="reminder-help-modal" class="confirm-modal">
+        <div class="modal-header">
+            <span>Not getting notifications?</span>
+            <button onclick="closeReminderHelpModal()">✕</button>
+        </div>
+        <div class="reminder-help-intro">Check that your phone allows notifications for Fraza — on some Android phones there's a buried per-app setting that defaults to blocking them:</div>
+        <ol id="reminder-help-steps">
+            <li>Turn on <strong>Advanced settings</strong> → <strong>Manage notification categories for each app</strong>.</li>
+            <li>Open <strong>App notifications</strong>, and pick <strong>Fraza</strong>.</li>
+            <li>Turn on <strong>Allow notifications</strong>.</li>
+            <li>Set <strong>Notification pop-up style</strong> to <strong>Brief pop-up</strong>.</li>
+            <li>Set <strong>Show or hide content when locked</strong> to <strong>Always show</strong>.</li>
+            <li>Open <strong>Notification categories</strong> and set it to <strong>General</strong>. (Nothing to pick? Send a test notification first.)</li>
+            <li><strong>Close Fraza completely</strong> and reopen it, so it can re-sync now that notifications are allowed.</li>
+        </ol>
+        <div class="modal-footer">
+            <button class="primary" onclick="sendReminderHelpEmail()">📬 Still having trouble?<br>Email me with screenshots</button>
+        </div>
+    </div>
+</div>
+
 <div id="slot-modal-overlay" style="display:none">
     <div id="slot-modal">
         <div class="modal-header">
@@ -388,10 +415,10 @@
                 <input type="text" id="slot-end-time" inputmode="numeric" maxlength="5" placeholder="20:30" autocomplete="off" oninput="formatSlotTimeInput(this)" onblur="validateSlotTimeField(this)">
             </div>
         </div>
-        <div class="slot-time-explainer">The reminder fires once, at "Notify at." "Active until" just sets how long this slot's time window stays open for assigning anything you capture in it.</div>
+        <div class="slot-time-explainer">The notification fires once, at "Notify at." "Active until" just sets how long this slot's time window stays open for assigning anything you capture in it.</div>
         <div class="slot-active-field">
             <label>Active</label>
-            <label class="slot-enable-toggle" title="Turns push reminders for this slot on or off">
+            <label class="slot-enable-toggle" title="Turns push notifications for this slot on or off">
                 <input type="checkbox" id="slot-active-toggle" checked>
                 <span class="slot-enable-toggle-track"></span>
             </label>

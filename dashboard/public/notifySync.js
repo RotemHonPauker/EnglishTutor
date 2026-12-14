@@ -145,3 +145,90 @@ async function requestNotificationPermission() {
 window.addEventListener('load', () => {
     setTimeout(syncSlotsToNotifyServer, 1500);
 });
+
+// The Schedule tab's "Test notification" button. Shows a notification
+// right now, straight from this device via the service worker's own
+// showNotification — it never touches the Worker or OneSignal's servers
+// (nothing is sent anywhere, no network request at all), so it only proves
+// permission + display works, not that a real reminder will arrive. Still
+// useful on its own: on Android, the per-app "Notification categories"
+// setting stays empty (so there's nothing to pick in the reminder-help
+// modal's last step) until at least one notification has actually been
+// shown, so this is also what makes that setting appear in the first
+// place.
+// A short cooldown (TEST_NOTIFICATION_COOLDOWN_MS) disables the button
+// right after a tap: with no cooldown, mashing the button fires
+// showNotification() once per tap, and — since every call used the same
+// options object with no `tag` — each one would've stacked as its own
+// separate notification in the shade rather than replacing the last.
+// Giving them all the same `tag` already collapses repeats into one, so the
+// cooldown isn't a safety net against a real problem, just against a
+// confusing flicker of the status line and a shade that fills up with
+// identical entries if someone taps fast.
+const TEST_NOTIFICATION_COOLDOWN_MS = 2000;
+
+async function sendTestNotification() {
+    const statusEl = document.getElementById('test-notification-status');
+    const btnEl = document.getElementById('test-notification-btn');
+    const setStatus = (text, isError) => {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.classList.toggle('error', !!isError);
+    };
+
+    if (btnEl?.disabled) return; // still cooling down from the last tap
+    if (btnEl) btnEl.disabled = true;
+    setTimeout(() => { if (btnEl) btnEl.disabled = false; }, TEST_NOTIFICATION_COOLDOWN_MS);
+
+    if (typeof Notification === 'undefined') {
+        setStatus("This browser doesn't support notifications.", true);
+        return;
+    }
+
+    if (Notification.permission !== 'granted') {
+        if (typeof requestNotificationPermission === 'function') {
+            await requestNotificationPermission();
+        }
+        if (Notification.permission !== 'granted') {
+            setStatus('Notifications are blocked — allow them for this site first.', true);
+            return;
+        }
+    }
+
+    try {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification('Fraza test notification', {
+            body: "If you can see this, notifications work on this device.",
+            icon: 'icons/icon-192.png',
+            badge: 'icons/icon-192.png',
+            tag: 'fraza-test-notification' // replaces the previous test notification instead of stacking a new one
+        });
+        setStatus('Sent — check your notification shade.');
+    } catch (err) {
+        console.error('Test notification failed:', err);
+        setStatus('Could not send a test notification.', true);
+    }
+}
+
+// The Schedule tab's "Reminder help" button — the same walkthrough that
+// used to sit in the README, now reachable without leaving the app.
+function openReminderHelpModal() {
+    const overlay = document.getElementById('reminder-help-modal-overlay');
+    if (overlay) overlay.style.display = 'flex';
+}
+
+function closeReminderHelpModal() {
+    const overlay = document.getElementById('reminder-help-modal-overlay');
+    if (overlay) overlay.style.display = 'none';
+}
+
+// The reminder-help modal's own "Still a problem?" button. Same
+// FEEDBACK_EMAIL/mailto: pattern as feedbackModal.js's send button — opens
+// the device's own mail app pre-addressed and pre-subjected, with nothing
+// left to type except what's actually wrong; screenshots still have to be
+// attached by hand, mailto: links can't carry files.
+function sendReminderHelpEmail() {
+    const subject = 'Fraza — notification problem';
+    const body = "Here's what's happening with my notifications:\n\n\n(A screenshot or two helps a lot — attach them below before sending.)";
+    window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

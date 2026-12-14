@@ -35,6 +35,18 @@
     background: var(--surface-3, #444);
 }
 
+/* Same neutral gray as .schedule-weekend-btn above — these two are
+   fallbacks for when something's wrong, not the primary action on this
+   screen, so "Add slot" stays the only one that's actually blue/active. */
+#schedule-section .mode-toggle .schedule-secondary-btn {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+#schedule-section .mode-toggle .schedule-secondary-btn:hover {
+    background: var(--surface-3, #444);
+}
+
 .slots-permission-warning {
     background: rgba(248, 113, 113, 0.12);
     border: 1px solid rgba(248, 113, 113, 0.3);
