@@ -19,7 +19,7 @@
        meet, not the image's geometric center — percentages are of
        loading.svg's own viewBox (305x412), computed from where those two
        paths actually cross. */
-    transform-origin: 32.8% 18.6%;
+    transform-origin: 32.4% 17.9%;
 }
 
 #daily-goal-celebration-overlay.playing img {
